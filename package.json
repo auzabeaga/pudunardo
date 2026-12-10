@@ -1,0 +1,29 @@
+{
+  "name": "pudunardo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.89.0",
+    "phaser": "4.2.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "@playwright/test": "1.57.0",
+    "@types/node": "22.19.3",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  }
+}

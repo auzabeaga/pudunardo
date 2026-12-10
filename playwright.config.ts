@@ -1,0 +1,2 @@
+import { defineConfig } from '@playwright/test';
+export default defineConfig({testDir:'./tests/browser',timeout:45000,workers:1,use:{baseURL:process.env.PUDU_TEST_URL||'http://127.0.0.1:5173',channel:'chrome',headless:true,viewport:{width:1440,height:1100},screenshot:'only-on-failure',launchOptions:{args:['--disable-background-timer-throttling']}},webServer:process.env.PUDU_TEST_URL?undefined:{command:'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort',url:'http://127.0.0.1:5173',reuseExistingServer:true,timeout:30000},reporter:'list'});
