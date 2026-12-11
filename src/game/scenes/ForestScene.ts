@@ -3,11 +3,15 @@ import { Simulation } from '../systems/Simulation';
 import { BALANCE } from '../config/balance';
 import { color } from '../config/palette';
 import { createAnimalTextures, createEnvironmentTextures, createGround } from '../assets/PixelAssets';
+import { ASSETS } from '../assets/manifest';
 import type { Input } from '../entities/types';
+const PLAYER_FRAME_SIZE = 40;
+const PLAYER_FACING = { down: 0, left: 1, right: 2, up: 3 } as const;
 export interface SceneBridge { simulation: Simulation; input: () => Input; onFrame: () => void; onEffect: (kind: string) => void }
 export class ForestScene extends Phaser.Scene {
   bridge: SceneBridge;
   private playerView!: Phaser.GameObjects.Image;
+  private playerFacingRow: number = PLAYER_FACING.down;
   private foodViews: Phaser.GameObjects.Image[] = [];
   private enemyViews = new Map<number, Phaser.GameObjects.Image>();
   private trees: { view: Phaser.GameObjects.Image; x: number; y: number }[] = [];
@@ -17,6 +21,12 @@ export class ForestScene extends Phaser.Scene {
   private renderedSimulation?: Simulation;
   private effectsPool: { x:number; y:number; vx:number; vy:number; life:number; active:boolean; c:number }[] = Array.from({length:64},()=>({x:0,y:0,vx:0,vy:0,life:0,active:false,c:11}));
   constructor(bridge: SceneBridge) { super('forest'); this.bridge=bridge; }
+  preload() {
+    this.load.spritesheet(ASSETS.player, `${import.meta.env.BASE_URL}assets/sprites/pudunardo.png`, {
+      frameWidth: PLAYER_FRAME_SIZE,
+      frameHeight: PLAYER_FRAME_SIZE,
+    });
+  }
   create() {
     createAnimalTextures(this); createEnvironmentTextures(this); this.build();
     this.events.once('shutdown',()=>{this.enemyViews.clear();this.foodViews=[];this.trees=[];});
@@ -34,7 +44,8 @@ export class ForestScene extends Phaser.Scene {
       if(d.kind==='tree')this.trees.push({view,x:d.x,y:d.y});
     }
     this.foodViews=sim.foods.map(f=>this.add.image(f.x,f.y,`food-${f.kind}`).setDepth(f.y).setOrigin(.5,.7));
-    this.playerView=this.add.image(sim.player.x,sim.player.y,'pudu-0').setOrigin(.5,.8);
+    this.playerFacingRow = PLAYER_FACING.down;
+    this.playerView = this.add.image(sim.player.x, sim.player.y, ASSETS.player, 0).setOrigin(.5, 34 / PLAYER_FRAME_SIZE);
     this.effects=this.add.graphics().setDepth(10000);
     const camera=this.cameras.main;camera.setBounds(0,0,BALANCE.width,BALANCE.height);
     camera.startFollow(this.playerView,true,.09,.09);camera.roundPixels=true;
@@ -45,13 +56,28 @@ export class ForestScene extends Phaser.Scene {
     if(!this.playerView)return;
     if(this.renderedSimulation!==this.bridge.simulation)this.build();
     const sim=this.bridge.simulation,dt=Math.min(delta/1000,.1);
+    const { x: previousX, y: previousY } = sim.player;
     if(sim.phase==='playing') {
       this.accumulator+=dt;
       while(this.accumulator>=BALANCE.fixedStep){sim.step(BALANCE.fixedStep,this.bridge.input());this.accumulator-=BALANCE.fixedStep;}
     } else this.accumulator=0;
     const p=sim.player,animTime=sim.phase==='menu'?_time/1000:sim.time;
-    const frame=p.eating>0?6+Math.floor(animTime*10)%2:p.moving?Math.floor(animTime*(p.running?15:9))%4:4+Math.floor(animTime*2)%2;
-    this.playerView.setPosition(Math.round(p.x),Math.round(p.y)).setTexture(`pudu-${frame}`).setFlipX(p.facing<0).setDepth(p.y).setAlpha(p.invincible>0?Math.floor(p.invincible*12)%2?.4:1:p.hidden?.6:1);
+    const moveX = p.x - previousX, moveY = p.y - previousY;
+    if (moveX || moveY) {
+      // Keep the last direction at rest and use the dominant axis on diagonals.
+      this.playerFacingRow = Math.abs(moveX) + 0.001 >= Math.abs(moveY)
+        ? (moveX < 0 ? PLAYER_FACING.left : PLAYER_FACING.right)
+        : (moveY < 0 ? PLAYER_FACING.up : PLAYER_FACING.down);
+    }
+    const stride = p.moving ? Math.floor(animTime * (p.running ? 15 : 9)) % 4 : 0;
+    // A small dip around the shared hoof anchor reads as a bite without shifting the camera.
+    const bite = p.eating > 0 ? 1 - 0.12 * Math.sin(Math.min(1, p.eating / .45) * Math.PI) : 1;
+    this.playerView
+      .setPosition(Math.round(p.x), Math.round(p.y))
+      .setFrame(this.playerFacingRow * 4 + (p.eating > 0 ? 0 : stride))
+      .setScale(1, bite)
+      .setDepth(p.y)
+      .setAlpha(p.invincible > 0 ? (Math.floor(p.invincible * 12) % 2 ? .4 : 1) : (p.hidden ? .6 : 1));
     for(let i=0;i<sim.foods.length;i++)this.foodViews[i].setVisible(sim.foods[i].cooldown<=0);
     for(const e of sim.predators) {
       let view=this.enemyViews.get(e.id);

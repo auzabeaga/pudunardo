@@ -12,12 +12,12 @@ function texture(scene: Phaser.Scene, key: string, w: number, h: number, draw: (
   draw(rect,ctx); scene.textures.addCanvas(key,canvas);
 }
 export function createAnimalTextures(scene: Phaser.Scene) {
-  for (const kind of ['pudu','fox','dog','kodkod','puma']) for (let frame = 0; frame < 8; frame++) {
+  for (const kind of ['fox','dog','kodkod','puma']) for (let frame = 0; frame < 8; frame++) {
     texture(scene,`${kind}-${frame}`,40,40,(r) => {
-      const pudu = kind === 'pudu', fox = kind === 'fox', cat = kind === 'kodkod', puma = kind === 'puma';
-      const body = pudu ? 14 : fox ? 21 : cat ? 14 : puma ? 15 : 41;
-      const light = pudu ? 15 : fox ? 22 : cat ? 16 : puma ? 16 : 42;
-      const dark = pudu ? 13 : fox ? 20 : cat ? 13 : puma ? 14 : 40;
+      const fox = kind === 'fox', cat = kind === 'kodkod', puma = kind === 'puma';
+      const body = fox ? 21 : cat ? 14 : puma ? 15 : 41;
+      const light = fox ? 22 : cat || puma ? 16 : 42;
+      const dark = fox ? 20 : cat ? 13 : puma ? 14 : 40;
       const bob = frame % 2, foot = frame % 4 < 2 ? 1 : -1, eat = frame >= 6 ? 4 : 0;
       r(7,30,25,3,6); r(9,29,20,4,6);
       // Outline, then warm body, rump, chest and neck.
@@ -30,16 +30,11 @@ export function createAnimalTextures(scene: Phaser.Scene) {
       r(23,11+eat+bob,9,11,18); r(24,11+eat+bob,7,10,body);
       r(29,16+eat+bob,6,5,body); r(31,17+eat+bob,4,3,light);
       r(34,17+eat+bob,2,2,36); r(29,13+eat+bob,2,2,36); r(29,13+eat+bob,1,1,45);
-      if (pudu) {
-        r(21,6+eat+bob,4,8,18); r(22,7+eat+bob,2,5,15); r(29,5+eat+bob,4,7,18); r(30,6+eat+bob,2,4,16);
-        r(5,16+bob,4,4,14); r(9,19+bob,2,2,16); r(13,20+bob,2,2,16);
-      } else {
-        r(23,7+eat+bob,3,6,dark); r(29,7+eat+bob,3,5,dark);
-        if (fox) { r(0,20,10,5,21); r(0,19,4,5,17); r(25,19+eat,6,3,17); }
-        else { r(1,21,8,3,body); r(0,18,3,5,dark); }
-        if (cat) for (const [x,y] of [[10,18],[14,22],[18,17],[22,20]]) r(x,y,2,2,18);
-        if (puma) { r(7,15,2,10,body); r(3,23,7,3,body); }
-      }
+      r(23,7+eat+bob,3,6,dark); r(29,7+eat+bob,3,5,dark);
+      if (fox) { r(0,20,10,5,21); r(0,19,4,5,17); r(25,19+eat,6,3,17); }
+      else { r(1,21,8,3,body); r(0,18,3,5,dark); }
+      if (cat) for (const [x,y] of [[10,18],[14,22],[18,17],[22,20]]) r(x,y,2,2,18);
+      if (puma) { r(7,15,2,10,body); r(3,23,7,3,body); }
     });
   }
 }
