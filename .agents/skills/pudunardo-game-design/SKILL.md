@@ -1,13 +1,13 @@
 ---
 name: pudunardo-game-design
-description: Orienta cambios de mecánicas, progresión, equilibrio, dificultad, niveles y experiencia del jugador en Pudunardo.
+description: Orienta cambios en plataformas, controles, combate, encuentros con jefes y progresión de la campaña lateral de Pudunardo.
 ---
 
 # Diseño de Pudunardo
 
-Lee [GAME_DESIGN.md](../../../docs/GAME_DESIGN.md) y revisa [balance.ts](../../../src/game/config/balance.ts). Distingue una modificación del modo jugable de una propuesta para la campaña.
+Lee [GAME_DESIGN.md](../../../docs/GAME_DESIGN.md), el nivel correspondiente y [platform.ts](../../../src/game/config/platform.ts).
 
-- Conserva el ciclo de explorar, alimentarse, elegir mejoras y escapar. Mantén útiles la carrera y la cobertura, y legibles las alertas y recuperaciones.
-- Ajusta primero los parámetros del sistema responsable. Al cambiar detección o persecución, considera juntos distancia de aparición, aviso, velocidad, resistencia y refugios.
-- Distingue los niveles de experiencia de los tres niveles de campaña previstos. Comprueba el efecto de cada regla al inicio y al avanzar.
-- Actualiza la descripción de las reglas modificadas. Para contenido narrativo o ecológico usa la skill especializada.
+- Conserva aceleración, salto variable, tolerancia al borde y memoria del salto al ajustar control. Verifica pasos de plataformas a ritmo real y rutas altas o alternativas.
+- Ajusta jefes con secuencias legibles de aviso, actividad y recuperación. Comprueba alcance frente a la distancia de inicio, ventanas para cabezazo, esquiva y reintento. Usa fases con cambios de patrón.
+- Usa refugios para reponer y guardar. Los alimentos recuperan recursos y desbloquean conocimiento. Los golpes representan ficción. Los depredadores nativos se retiran tras perder.
+- Mantén la campaña en tres capítulos con geografías y encuentros propios. Evita sustituir el diseño manual del terreno por generación.

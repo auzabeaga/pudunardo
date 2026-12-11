@@ -1,24 +1,20 @@
 # Diseño de juego
 
-Pudunardo propone una aventura narrativa y de supervivencia 2D. El jugador habita el mundo a través de un pudú, con la observación, el movimiento y el refugio como herramientas principales.
+Pudunardo es un pudú joven que busca a su madre. En la partida, el bosque orienta la mirada con huellas, corrientes, refugios y cambios de luz. Los hallazgos de la Bitácora amplían el contexto de manera opcional.
 
-## Versión jugable
+## Sección jugable
 
-El jugador recorre un bosque generado por semilla, recoge alimentos automáticamente al acercarse y gana experiencia. Cada nivel pausa la partida y ofrece tres mejoras. Correr agota la resistencia y expone al personaje. La vegetación sirve de refugio. El modo termina al perder toda la salud y permite volver a empezar.
+- Los saltos combinan duración variable, tolerancia al salir de un borde y memoria breve de la pulsación. El jugador esquiva a costa de resistencia y puede cargar su cabezazo.
+- El bosque tiene rutas elevadas, cursos de agua y refugios donde se guarda y recupera salud. La alimentación restaura salud o resistencia y facilita el descubrimiento de flora.
+- El zorro anuncia embestidas y saltos, descansa tras atacar y cambia de ritmo con una finta en la segunda fase. El cabezazo funciona durante la recuperación. El zorro se retira al perder el encuentro.
+- Pudunardo encuentra a Rulo al salir del claro. Rulo le indica el camino hacia los árboles grandes.
 
-| Nivel de experiencia | Amenaza nueva |
+## Campaña
+
+| Capítulo | Dirección |
 | --- | --- |
-| 1 | Exploración y alimentación |
-| 2 | Zorro |
-| 3 | Perro asilvestrado |
-| 4 | Güiña |
-| 5 | Puma |
-| 6 en adelante | Más presión de aparición y persecución |
+| El bosque de la infancia | Bosque cálido, primeras huellas y encuentro con el zorro. Sección jugable. |
+| El guardián del bosque | Bosque antiguo bajo lluvia, encuentro opcional con la güiña y combate con el puma. En planificación. |
+| Donde termina el bosque | Hábitat fragmentado, emboscada de la jauría y reencuentro con la madre. En planificación. |
 
-La puntuación combina la experiencia acumulada y la duración de la partida. El ajuste de detección y persecución reside en `src/game/config/balance.ts`. Las alertas y los tiempos de recuperación son parte de cómo el jugador aprende a escapar.
-
-## Dirección narrativa preliminar
-
-Se propone una historia corta, profunda y emotiva en una campaña de tres niveles. Los niveles de campaña serán distintos de los niveles de experiencia actuales. La conservación de la fauna nativa chilena orientará el conflicto y el aprendizaje se integrará mediante observación, exploración y decisiones dentro del juego.
-
-Para las cinemáticas se prevén ilustraciones panorámicas, paneo, zoom, parallax y texto progresivo. La historia, los personajes secundarios, sus diálogos y el contenido definitivo de los tres niveles quedan por decidir con Uzael Games.
+La duración de 25–40 minutos corresponde a la campaña completa prevista. La transformación de Rulo habla de abandono y de responsabilidad humana. Busca que la historia distinga la convivencia responsable y la depredación natural de las amenazas causadas por el libre tránsito y el abandono.

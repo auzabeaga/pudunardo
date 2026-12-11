@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.2.0 · El bosque de la infancia
+
+- Nueva dirección lateral con plataformas, esquiva, cabezazo y combate contra el zorro.
+- Prólogo con ilustraciones panorámicas, cinco pasajes narrados mediante texto, música y ambiente originales.
+- Mapa fijo de la primera sección, refugios, guardado local y Bitácora del Bosque inicial.
+- Retirada de la integración en línea del código. La versión anterior se conserva en la etiqueta `pre-plataformas`.
+
 ## 2026-12-11 · Identidad oficial
 
 - Pudunardo se presenta como videojuego independiente de Uzael Games.

@@ -1,30 +1,25 @@
 # Pudunardo
 
-Videojuego independiente de Uzael Games. Aventura narrativa y supervivencia 2D en la selva valdiviana de Chile. La versión jugable actual es un modo de supervivencia. Mantén la vista top-down, el pixel art minimalista, Apollo de 46 colores, el escalado sin suavizado y la identidad del pudú y del bosque. Solicita autorización del usuario antes de cambiar decisiones narrativas o artísticas importantes, como el arco de la campaña, la identidad de personajes, la perspectiva o la paleta.
+Videojuego independiente de Uzael Games. Plataformas de acción 2D lateral en la selva valdiviana, con pixel art Apollo, animación cuadrúpeda y narración ambiental. Mantén el foco en la búsqueda de la madre y en la responsabilidad humana con la fauna. Solicita autorización antes de cambiar el canon, la perspectiva, la paleta o la identidad de los personajes.
 
 ## Desarrollo
 
-- Node.js 22, Phaser 4.2.1, TypeScript y Vite. Supabase gestiona Auth, PostgreSQL y Realtime. Vercel sirve producción.
-- Conserva `Simulation` independiente de Phaser, DOM, audio y red. Las escenas muestran el estado y adaptan entradas. Ajusta valores de juego en `src/game/config/`.
-- Mantén textos en español. Documenta el comportamiento implementado, los límites y los cambios relevantes. Distingue los planes de las funciones disponibles.
-- Valida proporcionalmente con `npm test` y `npm run build`. Usa `npm run test:browser` para cambios que afecten flujos jugables, trazado de escenas o entrada, si el alcance solicitado lo permite.
+- Node.js 22, Phaser 4.2.1, TypeScript y Vite. Vercel sirve el juego estático. Las escenas dibujan e integran los sistemas, las reglas viven fuera de Phaser y el guardado reside en `localStorage`.
+- Trabaja con niveles dibujados a mano. Mantén movimiento, colisión y combate deterministas y valores de equilibrio en `src/game/config/`. El texto de la historia y la bitácora vive aparte de las texturas.
+- Mantén los textos del jugador en español y valida los datos educativos con fuentes chilenas. Distingue la ficción del contenido factual.
+- Ejecuta `npm test`, `npm run build` y los recorridos de navegador pertinentes antes de publicar cambios jugables. Usa `?playtest` solo en desarrollo para preparar estados de prueba.
 
 ## Skills del repositorio
 
-Se descubren en `.agents/skills/`. Carga las que correspondan al trabajo.
-
 | Skill | Cuándo usarla |
 | --- | --- |
-| [pudunardo-game-design](.agents/skills/pudunardo-game-design/SKILL.md) | Reglas, equilibrio, progresión, niveles y experiencia. |
-| [pudunardo-art-direction](.agents/skills/pudunardo-art-direction/SKILL.md) | Sprites, terreno, interfaz visual y animación. |
-| [pudunardo-narrative](.agents/skills/pudunardo-narrative/SKILL.md) | Historia, diálogo, personajes y cinemáticas. |
-| [pudunardo-wildlife](.agents/skills/pudunardo-wildlife/SKILL.md) | Flora, fauna, conservación y contenido educativo. |
-| [pudunardo-architecture](.agents/skills/pudunardo-architecture/SKILL.md) | Escenas, sistemas, estados, servicios y rendimiento. |
-| [pudunardo-release](.agents/skills/pudunardo-release/SKILL.md) | Migraciones, validación, GitHub y despliegue. |
+| [pudunardo-game-design](.agents/skills/pudunardo-game-design/SKILL.md) | Movimiento, combate, dificultad y niveles. |
+| [pudunardo-art-direction](.agents/skills/pudunardo-art-direction/SKILL.md) | Sprites, panoramas, escenario y animación lateral. |
+| [pudunardo-narrative](.agents/skills/pudunardo-narrative/SKILL.md) | Historia, personajes y cinemáticas. |
+| [pudunardo-wildlife](.agents/skills/pudunardo-wildlife/SKILL.md) | Bitácora, conservación y fuentes. |
+| [pudunardo-architecture](.agents/skills/pudunardo-architecture/SKILL.md) | Escenas, sistemas, guardado y rendimiento. |
+| [pudunardo-release](.agents/skills/pudunardo-release/SKILL.md) | Validación, GitHub y Vercel. |
 
-## Servicios y publicación
+## Publicación
 
-- Usa los recursos existentes: GitHub `auzabeaga/pudunardo`, Supabase `pudunardo` en `us-east-1` (ref `axiisilgdlltibohaecm`) y Vercel `uzael-games/pudunardo`. Los MCP de Supabase y Vercel cubren sus respectivos servicios. Usa Git para el remoto existente y la integración de GitHub si está habilitada.
-- Solo la URL y la clave publicable de Supabase pueden usar `VITE_`. Mantén secretos fuera de Git, artefactos y registros. Conserva RLS y los permisos limitados. Aplica cambios de esquema con migraciones versionadas y protege los datos existentes. [Backend](docs/BACKEND.md)
-- Inspecciona el árbol y la rama remota. Conserva cambios ajenos. Para una reestructuración, etiqueta la revisión anterior después de revisar secretos. Usa commits descriptivos y pushes convencionales, sin reescribir historial.
-- Cuando el usuario pida publicar, sigue la skill de release. Verifica que la revisión llegue a GitHub y que Vercel confirme el dominio de producción. Si el proyecto carece de enlace Git, despliega el código de la revisión aprobada en el proyecto existente.
+Usa GitHub `auzabeaga/pudunardo` y Vercel `uzael-games/pudunardo`. Etiqueta cambios de dirección para poder recuperar la versión anterior. Revisa secretos, evita reescribir el historial y publica solo revisiones validadas. Si falta el enlace Git, usa el MCP de Vercel para desplegar el árbol del commit en el proyecto existente. Conserva intactos los recursos remotos archivados.

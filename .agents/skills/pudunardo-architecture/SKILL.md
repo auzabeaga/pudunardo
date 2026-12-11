@@ -1,14 +1,13 @@
 ---
 name: pudunardo-architecture
-description: Guía cambios que atraviesan escenas, entidades, sistemas, estados, recursos, audio, interfaz o servicios de Pudunardo en Phaser y TypeScript.
+description: Guía las fronteras entre simulación lateral, movimiento, combate, niveles, Phaser, cinemáticas, audio y guardado.
 ---
 
 # Arquitectura de Pudunardo
 
-Lee [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) y confirma la versión de Phaser antes de elegir APIs.
+Lee [ARCHITECTURE.md](../../../docs/ARCHITECTURE.md) y confirma la versión de Phaser.
 
-- Mantén estado serializable en las entidades y reglas deterministas en los sistemas. Conserva el tick fijo y las semillas reproducibles. La escena adapta entradas, cámara, sprites y efectos.
-- Mantén el equilibrio en src/game/config. La interfaz DOM consume el estado y el audio responde a eventos. Usa claves estables para recursos gráficos.
-- Aísla red, identidad y persistencia en servicios. El inicio, el tick y el reinicio deben funcionar con Supabase ausente. Para datos externos consulta [BACKEND.md](../../../docs/BACKEND.md).
-- Comprueba reinicio y liberación de recursos cuando cambien escenas, listeners, audio o Realtime. Mide antes de cambiar el tamaño de texturas o la frecuencia de IA.
-- Usa las skills generales de Phaser o arquitectura web para sus APIs y estas convenciones para el repositorio.
+- Mantén la simulación y las colisiones de paso fijo independientes de Phaser. Las escenas consumen acciones, adaptan el estado e interpretan geometría y guiones declarativos. Conserva el formato de acciones para teclado, táctil y futuros mandos.
+- Separa configuración de equilibrio, poses, sonidos y reglas de interacción. No bloquees un tick esperando eventos visuales o almacenamiento.
+- Mantén el guardado local validado y versionado. Comprueba recarga, muerte, reintento y almacenamiento indisponible. Los recursos requeridos deben poder usarse sin red tras la carga.
+- Cuida el ciclo de vida de input, audio, partículas, escenas y texturas. Limita la depuración a desarrollo y mide antes de cambiar resolución o frecuencia de actualización.

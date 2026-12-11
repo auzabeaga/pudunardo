@@ -1,44 +1,93 @@
-import {test,expect} from '@playwright/test';
-import type { Simulation } from '../../src/game/systems/Simulation';
-declare global {interface Window {__PUDU__:{simulation:Simulation;restart:()=>void;game:{loop:{actualFps:number}}}}}
-test('desktop: real movement, feeding, upgrades, predator rendering, pause, loss and restart',async({page})=>{
-  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/?test');await expect(page.locator('canvas')).toBeVisible();await expect(page.getByRole('button',{name:'Jugar'})).toBeVisible();
-  await page.screenshot({path:'test-results/menu-desktop.png',fullPage:true});
-  await page.getByRole('button',{name:'Jugar'}).click();await expect(page.locator('#hud')).toBeVisible();
-  const x=await page.evaluate(()=>window.__PUDU__.simulation.player.x);
-  await page.keyboard.down('KeyD');await expect.poll(()=>page.evaluate(()=>window.__PUDU__.simulation.player.x)).toBeGreaterThan(x+15);await page.keyboard.up('KeyD');
-  await page.keyboard.down('Shift');await page.keyboard.down('KeyA');await expect.poll(()=>page.evaluate(()=>window.__PUDU__.simulation.player.stamina)).toBeLessThan(95);await page.keyboard.up('KeyA');await page.keyboard.up('Shift');
-  await page.keyboard.press('Escape');await expect(page.getByText('El bosque espera.')).toBeVisible();const time=await page.evaluate(()=>window.__PUDU__.simulation.time);await page.waitForTimeout(150);expect(await page.evaluate(()=>window.__PUDU__.simulation.time)).toBe(time);await page.getByRole('button',{name:'Seguir explorando'}).click();
-  // Relocate to real food to cover collection and progression without a long random walk.
-  for(let level=2;level<=5;level++){
-    await page.evaluate(()=>{const s=window.__PUDU__.simulation;s.predators=[];s.xp=0;s.foods.forEach(f=>f.cooldown=100);const f=s.foods[0];f.kind=5;f.cooldown=0;f.x=s.player.x;f.y=s.player.y;s.xp=40+(s.level-1)*35-30;});
-    await expect(page.getByText('Crece con el bosque.')).toBeVisible();expect(await page.locator('[data-choice]').count()).toBe(3);
-    if(level===2)await page.screenshot({path:'test-results/upgrade-desktop.png',fullPage:true});
-    await page.locator('[data-choice]').first().click();
-  }
-  await page.evaluate(()=>{const s=window.__PUDU__.simulation;s.predators=[];(['fox','dog','kodkod','puma'] as const).forEach((kind,i)=>{s.spawn(kind);const e=s.predators.at(-1)!;e.x=s.player.x-65+i*43;e.y=s.player.y+44;e.home={x:e.x,y:e.y};e.target={x:e.x,y:e.y};e.state='Alert';e.timer=4;});s.player.invincible=10;});
-  await page.waitForTimeout(200);await page.screenshot({path:'test-results/gameplay-desktop.png',fullPage:true});
-  await page.evaluate(()=>{const s=window.__PUDU__.simulation;const e=s.predators[0];s.predators=[e];s.player.health=1;s.player.invincible=0;e.x=s.player.x;e.y=s.player.y;e.state='Chase';e.timer=5;});
-  await expect(page.getByText('Vuelve al bosque.')).toBeVisible();await page.screenshot({path:'test-results/gameover-desktop.png',fullPage:true});
-  await page.getByRole('button',{name:'Ver récords'}).click();await expect(page.getByText('EN ESTE NAVEGADOR')).toBeVisible();await page.getByRole('button',{name:'Volver',exact:true}).click();
-  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('pudunardo-runs-v1')||'[]').length)).toBe(1);
-  await page.getByRole('button',{name:'Volver a jugar'}).click();await expect(page.locator('#overlay')).toBeHidden();expect(await page.evaluate(()=>window.__PUDU__.simulation.level)).toBe(1);expect(await page.locator('canvas').count()).toBe(1);
-  await page.getByRole('button',{name:'Guía del bosque'}).click();await expect(page.getByText('Escucha al bosque.')).toBeVisible();await page.getByRole('button',{name:'Volver al bosque'}).click();
-  console.log('FPS observados en Chrome:',await page.evaluate(()=>Math.round(window.__PUDU__.game.loop.actualFps)));
+import { expect, test } from '@playwright/test';
+import type { Campaign } from '../../src/game/systems/Campaign';
+
+declare global {
+  interface Window { __PUDU__:{campaign:Campaign;mode:string;action(name:string):void} }
+}
+
+test('menu, cinematic, movement, pause and checkpoint reload',async({page})=>{
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/?playtest');
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.screenshot({path:'test-results/pudunardo-menu.png'});
+  await page.getByRole('button',{name:'Nueva partida'}).click();
+  await expect(page.locator('#caption')).toContainText('En algún rincón');
+  await page.screenshot({path:'test-results/pudunardo-prologo.png'});
+  await page.getByRole('button',{name:'Omitir prólogo'}).click();
+  await expect(page.locator('#hud')).toBeVisible();
+  await page.keyboard.down('Space');
+  await page.waitForFunction(()=>window.__PUDU__.campaign.player.y<270);
+  await page.keyboard.up('Space');
+  await page.keyboard.down('KeyD');
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.player.x)).toBeGreaterThan(125);
+  await page.keyboard.up('KeyD');
+  await page.screenshot({path:'test-results/pudunardo-bosque.png'});
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading',{name:'El bosque espera'})).toBeVisible();
+  await page.getByRole('button',{name:'Ajustes'}).click();
+  await page.getByRole('button',{name:'Cambiar tecla: Interactuar'}).click();
+  await page.keyboard.press('KeyF');
+  await expect(page.getByRole('button',{name:'Cambiar tecla: Interactuar'})).toHaveText('F');
+  await page.getByRole('button',{name:'Volver',exact:true}).click();
+  await page.getByRole('button',{name:'Continuar',exact:true}).click();
+  await page.evaluate(()=>{const p=window.__PUDU__.campaign.player;p.x=1058;p.y=296;p.vy=0;p.vx=0;});
+  await page.keyboard.press('KeyF');
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.checkpoint?.id)).toBe('roots');
+  await page.reload();
+  await page.getByRole('button',{name:'Continuar',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>Math.round(window.__PUDU__.campaign.player.x))).toBe(1058);
   expect(errors).toEqual([]);
 });
-test('mobile: menu, touch movement, pause and guide fit viewport',async({browser})=>{
-  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});const page=await context.newPage();
-  await page.goto('/?test');await expect(page.locator('canvas')).toBeVisible();await page.screenshot({path:'test-results/menu-mobile.png',fullPage:true});
-  await page.getByRole('button',{name:'Jugar'}).click();await expect(page.locator('#touch-controls')).toBeVisible();
-  const before=await page.evaluate(()=>window.__PUDU__.simulation.player.x);
-  // Send real touch input through Chromium's device emulation.
-  const button=await page.getByRole('button',{name:'Mover derecha',exact:true}).boundingBox();const cdp=await context.newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:button!.x+15,y:button!.y+15}]});await page.waitForTimeout(400);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  expect(await page.evaluate(()=>window.__PUDU__.simulation.player.x)).toBeGreaterThan(before);
-  await page.screenshot({path:'test-results/gameplay-mobile.png',fullPage:true});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await page.getByRole('button',{name:'Pausar partida'}).click();await expect(page.getByText('El bosque espera.')).toBeVisible();
-  await context.close();
+
+test('fox fight HUD, real headbutt input, transition, retry and completion',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('pudunardo.platform.progress.v1',JSON.stringify({
+    checkpoint:'clearing',foxDefeated:false,completed:false,discoveries:['pudu'],
+  })));
+  await page.goto('/?playtest');
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.getByRole('button',{name:'Continuar',exact:true}).click();
+  await page.keyboard.down('KeyD');
+  await expect(page.locator('#boss')).toBeVisible();
+  await page.keyboard.up('KeyD');
+  await page.waitForFunction(()=>window.__PUDU__.campaign.fox?.state==='tell',undefined,{timeout:12000});
+  await page.screenshot({path:'test-results/pudunardo-zorro.png'});
+  // Prepare a visible vulnerability window at fighting range; the attack still goes through real keys.
+  await page.evaluate(()=>{
+    const {player,fox}=window.__PUDU__.campaign;
+    Object.assign(fox!,{state:'recover',timer:5,x:3808,vx:0,health:8});
+    Object.assign(player,{x:3770,y:310,vx:0,vy:0,facing:1});
+  });
+  await page.keyboard.down('KeyJ');
+  await page.waitForTimeout(570);
+  await page.keyboard.up('KeyJ');
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.fox?.health)).toBe(6);
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.fox?.phase)).toBe(1);
+  await page.evaluate(()=>{window.__PUDU__.campaign.player.health=0;});
+  await expect(page.getByRole('heading',{name:'Volver al refugio'})).toBeVisible();
+  await page.getByRole('button',{name:'Reintentar'}).click();
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.player.x)).toBe(3480);
+  await page.evaluate(()=>{
+    const campaign=window.__PUDU__.campaign;
+    campaign.foxDefeated=true;
+    campaign.player.x=4175;
+  });
+  await expect(page.getByRole('heading',{name:'Más allá del claro'})).toBeVisible();
+});
+
+test('the complete cinematic reaches the forest with the network offline after loading',async({page,context})=>{
+  test.setTimeout(65000);
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/?playtest');
+  await expect(page.locator('canvas')).toBeVisible();
+  await context.setOffline(true);
+  await page.getByRole('button',{name:'Nueva partida'}).click();
+  await expect(page.locator('#caption')).toContainText('Pero aquella noche',{timeout:30000});
+  await expect(page.locator('#caption')).toContainText('Al amanecer',{timeout:18000});
+  await expect(page.locator('#hud')).toBeVisible({timeout:12000});
+  await page.keyboard.down('KeyD');
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.player.x)).toBeGreaterThan(105);
+  await page.keyboard.up('KeyD');
+  expect(errors).toEqual([]);
 });

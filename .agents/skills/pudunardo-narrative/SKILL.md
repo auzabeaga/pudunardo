@@ -1,13 +1,12 @@
 ---
 name: pudunardo-narrative
-description: Orienta propuestas de historia, personajes, diálogos y cinemáticas para la futura campaña de Pudunardo.
+description: Guía el relato de la búsqueda de la madre de Pudunardo, el arco de Rulo, diálogos y cinemáticas panorámicas.
 ---
 
 # Narrativa de Pudunardo
 
-Consulta la dirección preliminar en [GAME_DESIGN.md](../../../docs/GAME_DESIGN.md) y el estado en [ROADMAP.md](../../../docs/ROADMAP.md).
+Consulta [GAME_DESIGN.md](../../../docs/GAME_DESIGN.md), [ROADMAP.md](../../../docs/ROADMAP.md) y [story.ts](../../../src/game/config/story.ts).
 
-- Orienta las propuestas a una historia corta, profunda y emotiva en tres niveles de campaña. Distingue las propuestas del canon aprobado y deja la trama definitiva para cuando el estudio la autorice.
-- Vincula cada escena al punto de vista del pudú y a decisiones u observaciones del jugador. Integra la conservación de fauna nativa en situaciones del bosque. Ofrece contexto educativo cuando ayude a entenderlas.
-- Para cinemáticas, describe composición panorámica, paneo, zoom, parallax y ritmo del texto progresivo. Si se implementan, contempla pausa, salto y opciones de movimiento reducido.
-- Valida los datos educativos con la skill de fauna. Mantén diálogos y textos en español.
+- Respeta la separación nocturna, la búsqueda de la madre, la aparición de Rulo y el tránsito de un bosque sano a un paisaje fragmentado. Mantén breve el diálogo y deja que huellas, silencios y cambios de entorno orienten al jugador.
+- El prólogo usa panoramas con capas, paneo, zoom, fundidos, sonido y texto progresivo. Mantén el texto fuera del arte. Comprueba saltar, reproducir otra vez y movimiento reducido.
+- El puma sobrevive. El arco de Rulo habla de abandono, libre tránsito y responsabilidad humana. Valida hechos con la skill de fauna y pide autorización para cambiar el canon.

@@ -1,19 +1,86 @@
-import type { Input } from '../entities/types';
+import type { Actions } from '../player/Pudu';
+import { DEFAULT_BINDINGS, type ActionName, type Bindings } from '../systems/LocalSave';
+
+const alternates: Partial<Record<ActionName, readonly string[]>> = {
+  left: ['ArrowLeft'], right: ['ArrowRight'], dodge: ['ShiftRight'],
+};
+
+/** All gameplay reads a device-neutral action snapshot. */
 export class InputController {
-  private keys=new Set<string>();private touch=new Set<string>();
-  constructor(private onPause:()=>void){window.addEventListener('keydown',this.down);window.addEventListener('keyup',this.up);window.addEventListener('blur',this.clear);}
-  private down=(e:KeyboardEvent)=>{
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
-    if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat)this.onPause();
-    this.keys.add(e.code);
+  private held = new Set<ActionName>();
+  private presses = new Set<ActionName>();
+  private releases = new Set<ActionName>();
+  private physical = new Map<string, ActionName>();
+  private capture?: (code: string) => void;
+
+  constructor(private bindings: () => Bindings, private inGame: () => boolean, private pause: () => void) {
+    window.addEventListener('keydown', this.keydown);
+    window.addEventListener('keyup', this.keyup);
+    window.addEventListener('blur', this.clear);
+  }
+
+  captureNext(handler: (code: string) => void) {
+    this.clear();
+    this.capture = handler;
+  }
+
+  cancelCapture() { this.capture = undefined; }
+
+  press(action: ActionName) {
+    if (action === 'pause') { this.pause(); return; }
+    if (!this.held.has(action)) this.presses.add(action);
+    this.held.add(action);
+  }
+
+  release(action: ActionName) {
+    if (this.held.delete(action)) this.releases.add(action);
+  }
+
+  clear = () => { this.held.clear(); this.presses.clear(); this.releases.clear(); this.physical.clear(); };
+
+  sample(): Actions {
+    const actions = {
+      move: Number(this.held.has('right')) - Number(this.held.has('left')),
+      jump: this.presses.has('jump'),
+      jumpHeld: this.held.has('jump'),
+      dodge: this.presses.has('dodge'),
+      attackHeld: this.held.has('attack'),
+      attackReleased: this.releases.has('attack'),
+      interact: this.presses.has('interact'),
+    };
+    this.presses.clear();
+    this.releases.clear();
+    return actions;
+  }
+
+  destroy() {
+    window.removeEventListener('keydown', this.keydown);
+    window.removeEventListener('keyup', this.keyup);
+    window.removeEventListener('blur', this.clear);
+  }
+
+  private keydown = (event: KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (this.capture) {
+      event.preventDefault();
+      const capture = this.capture;
+      this.capture = undefined;
+      capture(event.code);
+      return;
+    }
+    const keys = this.bindings();
+    const names = Object.keys(keys) as ActionName[];
+    const action = names.find(name => keys[name] === event.code)
+      ?? names.find(name => keys[name] === DEFAULT_BINDINGS[name] && alternates[name]?.includes(event.code));
+    if (!action || (action !== 'pause' && !this.inGame())) return;
+    event.preventDefault();
+    this.physical.set(event.code, action);
+    this.press(action);
   };
-  private up=(e:KeyboardEvent)=>{this.keys.delete(e.code);};
-  clear=()=>{this.keys.clear();this.touch.clear();};
-  read=():Input=>{const k=(...codes:string[])=>codes.some(c=>this.keys.has(c)||this.touch.has(c));return{x:Number(k('KeyD','ArrowRight'))-Number(k('KeyA','ArrowLeft')),y:Number(k('KeyS','ArrowDown'))-Number(k('KeyW','ArrowUp')),sprint:k('ShiftLeft','ShiftRight')};};
-  bindTouch(root:HTMLElement){root.querySelectorAll<HTMLButtonElement>('[data-key]').forEach(b=>{
-    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);this.touch.add(b.dataset.key!);});
-    const release=()=>this.touch.delete(b.dataset.key!);b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);
-  });}
-  dispose(){window.removeEventListener('keydown',this.down);window.removeEventListener('keyup',this.up);window.removeEventListener('blur',this.clear);}
+
+  private keyup = (event: KeyboardEvent) => {
+    const action = this.physical.get(event.code);
+    this.physical.delete(event.code);
+    if (action && !Array.from(this.physical.values()).includes(action)) this.release(action);
+  };
 }

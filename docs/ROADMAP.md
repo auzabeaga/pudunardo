@@ -1,10 +1,9 @@
 # Hoja de ruta
 
-| Estado | Línea de trabajo | Criterio de avance |
+| Hito | Estado | Alcance |
 | --- | --- | --- |
-| Implementado | Modo de supervivencia en un bosque procedural para teclado y táctil. | Conservar alimentación, refugio, progresión, cuatro depredadores, pausa, derrota y reinicio. |
-| Implementado | Identidad oficial, convenciones y documentación de desarrollo. | Mantener explícita la separación entre la versión jugable y la campaña. |
-| Pendiente operativo | Auth anónimo y seguimiento del backend alojado. | Habilitar el acceso anónimo con autorización y probar sesión, envío de una partida real y actualización entre dos clientes. |
-| Planificado | Campaña narrativa de tres niveles. | Aprobar la premisa, el arco y la relación con la supervivencia antes de desarrollar niveles o diálogos. |
-| Planificado | Cinemáticas panorámicas y aprendizaje integrado. | Probar una escena accesible y contrastar los datos de flora, fauna y conservación con fuentes confiables. |
-| Planificado | Publicación y fiabilidad. | Resolver el enlace GitHub–Vercel, medir el rendimiento y definir validación y límites de abuso para resultados públicos. |
+| 1. Fundamentos y sección jugable | Implementado | Nuevo juego lateral, prólogo de 42 s, bosque hecho a mano, zorro de dos fases y refugios. Guardado local, audio sintetizado, teclado configurable y primeras entradas de la Bitácora. |
+| 2. Campaña | Pendiente | Ampliar el primer capítulo, desarrollar los capítulos del puma y la jauría, completar el papel de Rulo y montar el reencuentro final como cinemática. |
+| 3. Pulido | Pendiente | Completar fauna y conservación en la Bitácora, ampliar arte y sonido, integrar mando sobre las acciones existentes, perfilar rendimiento y validar el recorrido completo. |
+
+El segundo hito requiere conservar el combate legible, las rutas alcanzables y los datos guardados. Los encuentros del puma y la jauría tendrán ritmos y recuperación propios. La Bitácora requiere fuentes verificadas para las entradas que se añadan.

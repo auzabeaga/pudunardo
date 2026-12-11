@@ -1,0 +1,73 @@
+import { CHILDHOOD } from '../levels/childhood';
+import { JOURNAL } from '../config/story';
+
+export const DEFAULT_BINDINGS = {
+  left: 'KeyA', right: 'KeyD', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', interact: 'KeyE', pause: 'Escape',
+};
+export type ActionName = keyof typeof DEFAULT_BINDINGS;
+export type Bindings = Record<ActionName, string>;
+export interface Settings {
+  music: number;
+  effects: number;
+  reducedMotion: boolean;
+  bindings: Bindings;
+}
+export interface Progress {
+  checkpoint?: string;
+  foxDefeated: boolean;
+  completed: boolean;
+  discoveries: string[];
+}
+const PROGRESS = 'pudunardo.platform.progress.v1';
+const SETTINGS = 'pudunardo.platform.settings.v1';
+
+export class LocalSave {
+  constructor(private readonly storage: Pick<Storage, 'getItem' | 'setItem'> | undefined) {}
+
+  progress(): Progress | undefined {
+    const raw = this.read(PROGRESS);
+    if (!raw || typeof raw.foxDefeated !== 'boolean') return;
+    return {
+      checkpoint: CHILDHOOD.checkpoints.find(point => point.id === raw.checkpoint)?.id,
+      foxDefeated: raw.foxDefeated,
+      completed: raw.foxDefeated && raw.completed === true,
+      discoveries: Array.isArray(raw.discoveries)
+        ? [...new Set(raw.discoveries.filter(id => JOURNAL.some(entry => entry.id === id)))]
+        : [],
+    };
+  }
+
+  settings(reducedMotion = false): Settings {
+    const raw = this.read(SETTINGS);
+    const volume = (value: unknown, fallback: number) =>
+      typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : fallback;
+    const bindings = { ...DEFAULT_BINDINGS };
+    const source = raw?.bindings;
+    if (source && typeof source === 'object') {
+      for (const action of Object.keys(bindings) as ActionName[]) {
+        const code = (source as Record<string, unknown>)[action];
+        if (typeof code === 'string' && /^[A-Za-z0-9]{2,24}$/.test(code)) bindings[action] = code;
+      }
+    }
+    return {
+      music: volume(raw?.music, .35),
+      effects: volume(raw?.effects, .55),
+      reducedMotion: typeof raw?.reducedMotion === 'boolean' ? raw.reducedMotion : reducedMotion,
+      bindings: new Set(Object.values(bindings)).size === Object.keys(bindings).length ? bindings : { ...DEFAULT_BINDINGS },
+    };
+  }
+
+  writeProgress(value: Progress) { this.write(PROGRESS, value); }
+  writeSettings(value: Settings) { this.write(SETTINGS, value); }
+
+  private read(key: string): Record<string, unknown> | undefined {
+    try {
+      const value = JSON.parse(this.storage?.getItem(key) ?? 'null');
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : undefined;
+    } catch { return undefined; }
+  }
+
+  private write(key: string, value: unknown) {
+    try { this.storage?.setItem(key, JSON.stringify(value)); } catch { /* Local play stays available. */ }
+  }
+}

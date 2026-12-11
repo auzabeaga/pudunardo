@@ -1,9 +1,11 @@
-# Dirección artística
+# Dirección artística y audio
 
-Pudunardo usa pixel art minimalista, perspectiva top-down y una identidad visual basada en el bosque templado valdiviano. La interfaz debe facilitar la lectura del bosque, de los refugios y de las alertas.
+Arte original de Uzael Games para Pudunardo. La perspectiva es lateral, con composición de 640 × 360 px y escalado por píxel entero cuando cabe en la ventana. Se usan Apollo y muestreo sin suavizado.
 
-- **Paleta.** Apollo de 46 colores es la fuente de color para el pixel art. Conserva el orden de la paleta, ya que algunos generadores usan los índices directamente. [Paleta del repositorio](../src/game/config/apollo.json) · [Apollo en Lospec](https://lospec.com/palette-list/apollo)
-- **Resolución.** El lienzo interno es de 480 × 270 px. El suelo usa módulos de 16 px. Conserva píxeles nítidos con nearest-neighbor y evita suavizado.
-- **Protagonista.** La hoja actual contiene cuatro fotogramas por dirección en celdas transparentes de 40 × 40 px, en orden abajo, izquierda, derecha y arriba. Las pezuñas comparten un anclaje a 34 px. Conserva la silueta, las astas, la bufanda y la mochila como rasgos reconocibles. [Hoja de sprites](../public/assets/sprites/pudunardo.png)
-- **Entorno y amenazas.** Los generadores actuales dibujan árboles, helechos, nalcas, quila, rocas, troncos, alimentos y depredadores. Valida la lectura de siluetas, colisiones y vegetación a tamaño de juego.
-- **Animación.** Respeta el anclaje de suelo, el tamaño aparente y la dirección del movimiento. Comprueba reposo, caminata, carrera y alimentación en condiciones de juego. Las ilustraciones de campaña quedan en planificación.
+- [Apollo de AdamCYounis](https://lospec.com/palette-list/apollo) se conserva en el [JSON de la paleta](../src/game/config/apollo.json). El dibujador rellena polígonos y trazos en una cuadrícula de píxeles.
+- `Actors.ts` dibuja las poses originales del pudú, del zorro y de Rulo. Las pezuñas conservan un anclaje a ras de suelo. El pudú usa cuatro patas y se expresa con postura, ojos y orejas.
+- `ForestArt.ts` dibuja cielo, montañas, copas recortadas, árboles, suelo, helechos, hongos y cascadas. La bruma y las partículas se componen en la escena. El terreno debe verse distinto del fondo a tamaño de juego.
+- El prólogo combina panoramas de la familia, el bosque bajo lluvia y las huellas. Su texto, duración y encuadre se configuran en `story.ts`. Las capas pueden sustituirse sin reescribir el guion.
+- `ui/Audio.ts` sintetiza ambientes y música original con Web Audio. La lluvia, el viento, las aves, los ladridos y el agua son interpretaciones, no grabaciones de especies. Los motivos y mezclas cambian entre prólogo, exploración y zorro.
+
+La versión actual genera sus recursos de arte y audio en local. El favicon existente de Uzael Games se conserva.

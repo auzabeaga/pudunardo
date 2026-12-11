@@ -1,13 +1,12 @@
 ---
 name: pudunardo-art-direction
-description: Mantiene la paleta Apollo, el pixel art top-down, las animaciones y la identidad valdiviana al actualizar sprites, escenarios o interfaz de Pudunardo.
+description: Mantiene Apollo, la perspectiva lateral, las siluetas, la consistencia de sprites y el paisaje valdiviano de Pudunardo.
 ---
 
 # Arte de Pudunardo
 
-Consulta [ART_DIRECTION.md](../../../docs/ART_DIRECTION.md) y usa [apollo.json](../../../src/game/config/apollo.json) como fuente de los 46 colores.
+Consulta [ART_DIRECTION.md](../../../docs/ART_DIRECTION.md) y [apollo.json](../../../src/game/config/apollo.json).
 
-- Diseña al tamaño de juego. Conserva el pixel art minimalista, la perspectiva top-down, el escalado sin suavizado y la lectura de las siluetas.
-- Alinea animaciones al mismo anclaje. Comprueba dirección y proporciones. Conserva la bufanda, la mochila y los rasgos del pudú salvo indicación del usuario.
-- Respeta las claves y dimensiones de los recursos. Mantén los sprites separados de las reglas de colisión.
-- Representa la selva valdiviana mediante formas, vegetación y contrastes legibles. Revisa el espacio que ocupa la interfaz y la lectura de los refugios. Consulta la skill de fauna para verificar especies y referentes.
+- Diseña lateralmente a 640 × 360 px. Mantén muestreo por vecino más cercano, anclaje de pezuñas y anatomía cuadrúpeda. Conserva una silueta legible al atacar, esquivar, caer y levantarse.
+- Compón por capas. Usa distancia, contraste y parallax para separar montañas, copas, sotobosque, suelo y primer plano. Haz visibles las superficies aterrizables y los avisos de peligro por encima de niebla o vegetación.
+- Mantén originales las ilustraciones y los recursos. Registra su procedencia y conserva claves, anclajes y divisiones de capas al sustituir texturas. Usa la skill de fauna para validar referentes.
