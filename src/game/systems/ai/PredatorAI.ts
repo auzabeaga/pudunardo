@@ -12,7 +12,7 @@ export function updatePredator(e: Predator, p: Player, dt: number, forest: Fores
     transition(e, 'Alert', e.kind === 'puma' ? 1.4 : e.kind === 'kodkod' ? .5 : .8);
     events.push({ type: 'alert', x: e.x, y: e.y, label: c.name });
   }
-  if (e.state === 'Alert' && e.timer <= 0) { e.target = { x: p.x, y: p.y }; transition(e, e.kind === 'puma' || e.kind === 'kodkod' ? 'Attack' : 'Chase', e.kind === 'puma' ? .7 : c.chase); }
+  if (e.state === 'Alert' && e.timer <= 0) { e.target = { x: p.x, y: p.y }; transition(e, e.kind === 'puma' || e.kind === 'kodkod' ? 'Attack' : 'Chase', c.chase); }
   if (e.state === 'Chase') {
     if (!p.hidden) e.target = { x: p.x, y: p.y };
     if (e.timer <= 0 || (p.hidden && distance > 35)) transition(e, 'Recover', 1.5);
