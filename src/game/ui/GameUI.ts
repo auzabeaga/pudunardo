@@ -12,7 +12,7 @@ export class GameUI {
     document.querySelector('#app')!.innerHTML=`
       <a class="skip-link" href="#forest">Ir al juego</a>
       <div class="site-shell">
-        <header class="masthead"><a class="brand" href="/" aria-label="Pudunardo, inicio"><span class="brand-mark">${leaf}</span><span>uzael<span class="brand-light">games</span><small>ESTUDIO INDEPENDIENTE · CHILE</small></span></a><div class="edition"><span class="status-dot"></span> SUPABASE BUILDER DAY <span class="edition-year">/ 2026</span></div><button class="sound icon-button" id="sound" aria-label="Activar sonido" aria-pressed="false">SONIDO <span id="sound-state">OFF</span></button></header>
+        <header class="masthead"><a class="brand" href="/" aria-label="Pudunardo, inicio"><span class="brand-mark">${leaf}</span><span>uzael<span class="brand-light">games</span><small>ESTUDIO INDEPENDIENTE · CHILE</small></span></a><button class="sound icon-button" id="sound" aria-label="Activar sonido" aria-pressed="false">SONIDO <span id="sound-state">OFF</span></button></header>
         <main id="main"><div class="title-row"><div><div class="eyebrow"><span class="tiny-rule"></span> UN PEQUEÑO HABITANTE DEL SUR</div><h1>PUDUNARDO<span class="title-dot">.</span></h1></div><p class="title-description">Un bosque inmenso.<br>Una pequeña vida por proteger.</p></div>
         <section class="game-wrap game-compact" id="game-frame" aria-label="Pudunardo, arcade de supervivencia">
           <div class="frame-top">

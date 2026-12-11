@@ -10,6 +10,6 @@ La V1 guarda récords locales y envía resultados a `score_submissions` cuando e
 2. El cliente transmite un registro acotado de acciones con número de tick y secuencia monotónica. El servidor limita frecuencia y tamaño; no acepta XP, daño ni tiempo del cliente como autoridad.
 3. Un worker reproduce `Simulation` con timestep fijo, misma versión y semilla. Debe comprobar colisiones, alimentos, mejoras, posiciones, duración real y fin de partida. El registro es reproducible, pero por sí solo no evita bots; usar límites de tiempo, nonces de un solo uso y análisis de abuso.
 4. Solo una reproducción aceptada inserta una fila en `verified_scores`, con `submission_id` único, mediante credenciales privadas del worker. La función debe autorizar la sesión y comparar propietario antes de escribir.
-5. Añadir cuotas, límites de partidas y retención a las declaraciones; no abrir inserción ilimitada en un evento público sin controles de abuso.
+5. Definir cuotas, límites de partidas y retención para las declaraciones del cliente antes de ampliar el uso del ranking.
 
 El validador de repetición queda pendiente. Las restricciones SQL y RLS se prueban con PostgreSQL embebido (PGlite).

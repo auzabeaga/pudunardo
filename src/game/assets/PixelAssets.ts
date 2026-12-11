@@ -69,7 +69,6 @@ export function createEnvironmentTextures(scene: Phaser.Scene) {
     if (i<2) {r(5,3,2,7,food.color);r(9,2,2,6,food.color);r(3,6,3,2,10);}
     else {r(3,6,3,3,food.color);r(8,4,3,3,food.color);r(10,9,3,3,food.color);r(3,6,1,1,17);r(8,4,1,1,17);}
   }));
-  texture(scene,'spark',2,2,r => r(0,0,2,2,11));
 }
 export function createGround(scene: Phaser.Scene, forest: Forest) {
   texture(scene,'forest-ground',BALANCE.width,BALANCE.height,(r) => {
