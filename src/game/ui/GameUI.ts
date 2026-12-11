@@ -14,7 +14,15 @@ export class GameUI {
       <div class="site-shell">
         <header class="masthead"><a class="brand" href="/" aria-label="Pudunardo, inicio"><span class="brand-mark">${leaf}</span><span>uzael<span class="brand-light">games</span><small>ESTUDIO INDEPENDIENTE · CHILE</small></span></a><div class="edition"><span class="status-dot"></span> SUPABASE BUILDER DAY <span class="edition-year">/ 2026</span></div><button class="sound icon-button" id="sound" aria-label="Activar sonido" aria-pressed="false">SONIDO <span id="sound-state">OFF</span></button></header>
         <main id="main"><div class="title-row"><div><div class="eyebrow"><span class="tiny-rule"></span> UN PEQUEÑO HABITANTE DEL SUR</div><h1>PUDUNARDO<span class="title-dot">.</span></h1></div><p class="title-description">Un bosque inmenso.<br>Una pequeña vida por proteger.</p></div>
-        <section class="game-wrap" aria-label="Pudunardo, arcade de supervivencia"><div class="frame-top"><span><span class="live-dot"></span> SELVA VALDIVIANA</span><span class="frame-coordinates">39°48′ S &nbsp; 73°14′ O</span><span id="connection">PARTIDA LOCAL</span></div>
+        <section class="game-wrap game-compact" id="game-frame" aria-label="Pudunardo, arcade de supervivencia">
+          <div class="frame-top">
+            <span><span class="live-dot"></span> SELVA VALDIVIANA</span>
+            <span class="frame-coordinates">39°48′ S &nbsp; 73°14′ O</span>
+            <div class="frame-actions">
+              <span id="connection">PARTIDA LOCAL</span>
+              <button class="size-toggle" id="size-toggle" type="button" aria-controls="game-frame">Ampliar</button>
+            </div>
+          </div>
           <div class="game-stage" id="forest" tabindex="-1"><div id="game" role="img" aria-label="Bosque en pixel art; controla a Pudunardo con WASD o flechas"></div>
             <div id="hud" class="hud" hidden><div class="vitals"><div class="vital"><span>SALUD</span><div class="meter health" role="progressbar" aria-label="Salud" aria-valuemin="0" aria-valuemax="100"><i id="health-fill"></i></div><b id="health-value">100</b></div><div class="vital"><span>ENERGÍA</span><div class="meter stamina" role="progressbar" aria-label="Resistencia" aria-valuemin="0" aria-valuemax="100"><i id="stamina-fill"></i></div><b id="stamina-value">100</b></div><div class="experience"><span id="level">NV. 1</span><div class="meter xp"><i id="xp-fill"></i></div><b id="xp-value">0 / 40 XP</b></div></div><div class="run-stats"><span id="timer">00:00</span><span id="score">0 PTS</span><button id="pause" class="pause-button" aria-label="Pausar partida">Ⅱ</button></div><div id="hidden-status" class="hidden-status" hidden>ENTRE LAS HOJAS · OCULTO</div></div>
             <div class="toast" id="toast" role="status" aria-live="polite"></div><div id="overlay" class="overlay"></div>
@@ -28,6 +36,12 @@ export class GameUI {
     document.querySelector('#pause')!.addEventListener('click',()=>this.sim().pause());
     document.querySelector('#sound')!.addEventListener('click',()=>{const enabled=this.audio();document.querySelector('#sound-state')!.textContent=enabled?'ON':'OFF';document.querySelector('#sound')!.setAttribute('aria-pressed',String(enabled));document.querySelector('#sound')!.setAttribute('aria-label',enabled?'Desactivar sonido':'Activar sonido');});
     document.querySelector('#guide')!.addEventListener('click',()=>this.showGuide());
+    const frame = document.getElementById('game-frame')!;
+    const sizeToggle = document.getElementById('size-toggle')!;
+    sizeToggle.addEventListener('click', () => {
+      const compact = frame.classList.toggle('game-compact');
+      sizeToggle.textContent = compact ? 'Ampliar' : 'Reducir';
+    });
     this.panel.addEventListener('keydown',this.trapFocus);
   }
   private trapFocus=(event:KeyboardEvent)=>{

@@ -22,3 +22,15 @@
 @media(max-width:600px) {
   .overlay:has(.menu-title) .menu-meta { display: none; }
 }
+.frame-actions { display: flex; align-items: center; gap: 12px; }
+.size-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--cream);
+  padding: 4px 8px;
+}
+@media (min-width: 760px) {
+  .game-wrap.game-compact { max-width: min(92%, 900px); margin-inline: auto; }
+  .size-toggle { display: inline-block; }
+}
