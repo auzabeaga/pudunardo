@@ -16,7 +16,7 @@ export interface UIActions {
   touch(action: ActionName, pressed: boolean): void;
   portrait(asset: string): string;
 }
-const labels: Record<ActionName,string> = { left:'Izquierda',right:'Derecha',jump:'Saltar',dodge:'Esquivar',attack:'Cabezazo',interact:'Interactuar',pause:'Pausa' };
+const labels: Record<ActionName,string> = { left:'Izquierda',right:'Derecha',jump:'Saltar',crouch:'Agacharse',dodge:'Esquivar',attack:'Cabezazo',interact:'Interactuar',pause:'Pausa' };
 const button = (action: string, label: string, primary = false) =>
   `<button type="button" class="${primary?'button primary':'button'}" data-action="${action}">${label}</button>`;
 const leaf = '<span class="sigil" aria-hidden="true">❧</span>';
@@ -61,6 +61,7 @@ export class GameUI {
         </div>
         <div id="touch" class="touch" hidden>
           <button type="button" data-touch="left" aria-label="Mover a la izquierda"><span class="direction left" aria-hidden="true"></span></button><button type="button" data-touch="right" aria-label="Mover a la derecha"><span class="direction" aria-hidden="true"></span></button>
+          <button type="button" data-touch="crouch" aria-label="Agacharse"><span class="direction down" aria-hidden="true"></span></button>
           <button data-touch="interact">Acción</button><button data-touch="dodge">Esquiva</button><button data-touch="attack">Ataque</button><button data-touch="jump">Salto</button>
         </div>
         <div class="game-foot"><span>Un viaje al corazón del bosque</span><span id="help-line"></span></div>
@@ -221,7 +222,7 @@ export class GameUI {
 
   refreshHelp() {
     const keys=this.actions.settings().bindings;
-    this.shell.querySelector('#help-line')!.textContent=`${keyLabel(keys.left)}/${keyLabel(keys.right)} mover · ${keyLabel(keys.jump)} saltar · ${keyLabel(keys.dodge)} esquivar · ${keyLabel(keys.attack)} cabezazo · ${keyLabel(keys.interact)} interactuar`;
+    this.shell.querySelector('#help-line')!.textContent=`${keyLabel(keys.left)}/${keyLabel(keys.right)} mover · ${keyLabel(keys.jump)} saltar · ${keyLabel(keys.crouch)} agacharse · ${keyLabel(keys.dodge)} esquivar · ${keyLabel(keys.attack)} cabezazo · ${keyLabel(keys.interact)} interactuar`;
   }
 
   dispose() { document.removeEventListener('fullscreenchange', this.updateFullscreenLabel); }

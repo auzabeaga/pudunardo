@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ENDING, OPENING, type StoryBeat } from '../config/story';
 import { color } from '../config/palette';
 import { forestLayers, panoramaForeground } from '../assets/ForestArt';
+import { loadPuduSprite } from '../assets/PuduSprite';
 import type { ForestAudio } from '../ui/Audio';
 
 export interface CinematicBridge {
@@ -21,6 +22,8 @@ export class CinematicScene extends Phaser.Scene {
   private beats = OPENING;
 
   constructor(private bridge: CinematicBridge) { super('cinematic'); }
+
+  preload() { loadPuduSprite(this); }
 
   create(data?: { play?: boolean; ending?: boolean }) {
     this.index = -2;

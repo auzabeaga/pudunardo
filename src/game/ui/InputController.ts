@@ -2,7 +2,7 @@ import type { Actions } from '../player/Pudu';
 import { DEFAULT_BINDINGS, type ActionName, type Bindings } from '../systems/LocalSave';
 
 const alternates: Partial<Record<ActionName, readonly string[]>> = {
-  left: ['ArrowLeft'], right: ['ArrowRight'], dodge: ['ShiftRight'],
+  left: ['ArrowLeft'], right: ['ArrowRight'], dodge: ['ShiftRight'], crouch: ['ArrowDown'],
 };
 
 /** All gameplay reads a device-neutral action snapshot. */
@@ -47,6 +47,7 @@ export class InputController {
       attackHeld: this.held.has('attack'),
       attackReleased: this.releases.has('attack'),
       interact: this.presses.has('interact'),
+      crouch: this.held.has('crouch'),
     };
     this.presses.clear();
     this.releases.clear();

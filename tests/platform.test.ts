@@ -63,6 +63,20 @@ test('quick and charged headbutts have distinct damage',()=>{
   assert.equal(p.attackDamage,2);
 });
 
+test('crouching is grounded and preserves a legacy control remapped to S',()=>{
+  const p = new Pudu(100,300);
+  p.step(tick,{...neutral,move:-1,crouch:true},floor,0,800);
+  assert.equal(p.pose,'crouch');
+  assert.equal(p.facing,-1);
+  assert.equal(p.x,100);
+  p.step(tick,{...neutral,crouch:true,jump:true,jumpHeld:true},floor,0,800);
+  assert.equal(p.pose,'jump');
+  const legacy = JSON.stringify({bindings:{interact:'KeyS'}});
+  const save = new LocalSave({getItem:()=>legacy,setItem:()=>{}});
+  assert.equal(save.settings().bindings.interact,'KeyS');
+  assert.equal(save.settings().bindings.crouch,'ArrowDown');
+});
+
 test('fox announces attacks, opens recoveries, moves into phase two and retreats alive',()=>{
   const fox=new ArenaEncounter();
   const advance=(state:string)=>{

@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
+import type Phaser from 'phaser';
 import type { Campaign } from '../../src/game/systems/Campaign';
 
 declare global {
-  interface Window { __PUDU__:{campaign:Campaign;mode:string;action(name:string):void} }
+  interface Window { __PUDU__:{campaign:Campaign;mode:string;action(name:string):void;game:Phaser.Game} }
 }
 
 test('menu, cinematic, movement, pause and checkpoint reload',async({page})=>{
@@ -13,18 +14,34 @@ test('menu, cinematic, movement, pause and checkpoint reload',async({page})=>{
   await page.screenshot({path:'test-results/pudunardo-menu.png'});
   await page.getByRole('button',{name:'Nueva partida'}).click();
   await expect(page.locator('#caption')).toContainText('En algún rincón');
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.game.textures.get('pudunardo-sheet').getFrameNames().length)).toBe(60);
   await page.screenshot({path:'test-results/pudunardo-prologo.png'});
   await page.getByRole('button',{name:'Omitir prólogo'}).click();
   await expect(page.locator('#hud')).toBeVisible();
   await page.keyboard.down('Space');
   await page.waitForFunction(()=>window.__PUDU__.campaign.player.y<270);
   await page.keyboard.up('Space');
+  const getSpriteFrame=()=>page.evaluate(()=>{
+    const scene=window.__PUDU__.game.scene.getScene('platform');
+    const sprite=scene.children.list.find(object=>(object as Phaser.GameObjects.Image).texture?.key==='pudunardo-sheet') as Phaser.GameObjects.Image;
+    return Number(sprite?.frame.name);
+  });
+  await page.keyboard.down('KeyS');
+  await expect.poll(getSpriteFrame).toBe(27);
+  await page.screenshot({path:'test-results/pudunardo-agachado.png'});
+  await page.keyboard.down('KeyA');
+  await expect.poll(getSpriteFrame).toBe(33);
+  await page.keyboard.up('KeyA');
+  await page.keyboard.up('KeyS');
   await page.keyboard.down('KeyD');
   await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.player.x)).toBeGreaterThan(125);
   await page.keyboard.up('KeyD');
   await page.screenshot({path:'test-results/pudunardo-bosque.png'});
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading',{name:'El bosque espera'})).toBeVisible();
+  await page.getByRole('button',{name:'Bitácora del Bosque'}).click();
+  await expect(page.locator('.journal-entry img').first()).toHaveAttribute('src',/pudunardo-portrait/);
+  await page.getByRole('button',{name:'Volver',exact:true}).click();
   await page.getByRole('button',{name:'Ajustes'}).click();
   await page.getByRole('button',{name:'Cambiar tecla: Interactuar'}).click();
   await page.keyboard.press('KeyF');

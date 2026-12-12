@@ -1,6 +1,6 @@
 # Pudunardo
 
-Videojuego independiente de Uzael Games. Plataformas de acción 2D lateral en la selva valdiviana, con pixel art Apollo, animación cuadrúpeda y narración ambiental. Mantén el foco en la búsqueda de la madre y en la responsabilidad humana con la fauna. Solicita autorización antes de cambiar el canon, la perspectiva, la paleta o la identidad de los personajes.
+Videojuego independiente de Uzael Games. Plataformas de acción 2D lateral en la selva valdiviana, con pixel art Apollo y narración ambiental. Pudunardo usa la hoja bípeda aprobada para el protagonista. Mantén el foco en la búsqueda de la madre y en la responsabilidad humana con la fauna. Solicita autorización antes de cambiar el canon, la perspectiva, la paleta o la identidad de los personajes.
 
 ## Desarrollo
 

@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
-import { paintCat, paintPudu } from './Actors';
+import { paintCat, paintMother } from './Actors';
 import { PixelBrush, noise, texture } from './PixelBrush';
+import { PUDU_SPRITE, puduFrame } from './PuduSprite';
 import type { Decoration, Rect } from '../levels/childhood';
 
 export type Weather = 'dawn' | 'storm' | 'morning' | 'clearing';
@@ -241,13 +242,17 @@ export function panoramaForeground(scene: Phaser.Scene, tableau: 'family' | 'emp
     tree(b,205,359,369,18,[38,6,7],91);
     tree(b,906,332,333,17,[38,6,7],42);
     for(const [x,y,h] of [[268,351,37],[301,357,26],[392,368,43],[662,363,33],[804,340,47],[863,350,40]]) fern(b,x,y,h,8,7,10);
-    if(tableau==='family'||tableau==='reunion') {
-      paintPudu(b,tableau==='reunion'?528:557,324,'idle',0,1.45,true);
-      paintPudu(b,tableau==='reunion'?581:507,333,tableau==='reunion'?'rest':'idle',0,1);
-    } else if(tableau==='empty') {
-      paintPudu(b,549,330,'rest',0,1.2);
-    } else {
-      paintPudu(b,546,334,'idle',1,1.2);
+    const hero = {
+      family:{x:507,y:333,pose:'idle',facing:1,scale:1},
+      reunion:{x:581,y:333,pose:'rest',facing:-1,scale:1},
+      empty:{x:549,y:330,pose:'rest',facing:1,scale:1.2},
+      prints:{x:546,y:334,pose:'walk',facing:1,scale:1.2},
+    } as const;
+    if(tableau==='family'||tableau==='reunion') paintMother(b,tableau==='reunion'?528:557,324,1.45);
+    const {x,y,pose,facing,scale} = hero[tableau];
+    const frame = scene.textures.get(PUDU_SPRITE.key).get(puduFrame(pose,facing,.14));
+    b.frame(frame,x-PUDU_SPRITE.size/2*scale,y-PUDU_SPRITE.feet*scale,scale);
+    if(tableau==='prints') {
       for(let i=0;i<6;i++) {
         const x=585+i*24,y=327-i*2;
         b.oval(x,y,2,1,18); b.oval(x+4,y-1,2,1,18);

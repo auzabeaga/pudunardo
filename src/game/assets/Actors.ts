@@ -1,69 +1,34 @@
 import type Phaser from 'phaser';
 import { PixelBrush, texture } from './PixelBrush';
-import type { PuduPose } from '../player/Pudu';
 import type { FoxState } from '../systems/ArenaEncounter';
 
 const gait = [[0, 0], [-5, 4], [0, 0], [5, -4]] as const;
 
-export function paintPudu(b: PixelBrush, x: number, y: number, pose: PuduPose, frame = 0, scale = 1, adult = false) {
-  const P = (points: readonly (readonly [number, number])[], c: number) =>
-    b.polygon(points.map(([dx, dy]) => [x + dx * scale, y + dy * scale] as const), c);
-  const R = (dx: number, dy: number, w: number, h: number, c: number) =>
-    b.box(x + dx * scale, y + dy * scale, w * scale, h * scale, c);
-  const moving = pose === 'run' || pose === 'walk';
-  const [rear, front] = moving ? gait[frame % 4] : [0, 0];
-  const air = pose === 'jump' || pose === 'fall' || pose === 'dodge';
-  const curled = pose === 'rest' || pose === 'death';
-  const bob = curled ? 9 : pose === 'land' ? 3 : pose === 'dodge' ? 4 : pose === 'hurt' ? -3 : frame % 2;
-  const crouch = pose === 'butt' ? 7 : pose === 'charge' ? 5 : pose === 'eat' ? 10 + frame % 2 : curled ? 7 : 0;
-  const stretch = pose === 'butt' ? 7 : pose === 'dodge' ? 2 : 0;
-  const stroke = 18;
-  for (const [at, stride, foreground] of [[-10, -rear, 0], [7, -front, 0], [-12, rear, 1], [5, front, 1]]) {
-    const end = air ? (at < 0 ? -4 : 5) : stride;
-    const foot = air ? -7 : curled ? -3 : stride ? -2 : 0;
-    P([[at - 3, -15 + bob], [at + 3, -15 + bob], [at + 1 + end, foot - 4], [at + 2 + end, foot], [at - 3 + end, foot], [at - 4, -7 + bob]], stroke);
-    P([[at - 2, -14 + bob], [at + 1, -14 + bob], [at + end, foot - 3], [at - 2 + end, foot - 3]], foreground ? 14 : 13);
+export function paintMother(b: PixelBrush, x: number, y: number, scale: number) {
+  const polygon = (points: readonly (readonly [number, number])[], color: number) =>
+    b.polygon(points.map(([dx, dy]) => [x + dx * scale, y + dy * scale] as const), color);
+  for (const [at, near] of [[-10,0],[7,0],[-12,1],[5,1]]) {
+    polygon([[at-3,-15],[at+3,-15],[at+1,-4],[at+2,0],[at-3,0],[at-4,-7]],18);
+    polygon([[at-2,-14],[at+1,-14],[at,-3],[at-2,-3]],near?14:13);
   }
-  P([[-19,-16+bob],[-22,-20+bob],[-16,-22+bob],[-13,-18+bob]], stroke);
-  P([[-18,-18+bob],[-21,-20+bob],[-16,-21+bob],[-15,-19+bob]], 16);
-  P([[-18,-21+bob],[-12,-25+bob],[0,-25+bob],[9,-23+bob],[13,-17+bob],[10,-10+bob],[3,-7+bob],[-12,-9+bob],[-18,-13+bob]], stroke);
-  P([[-17,-20+bob],[-11,-24+bob],[1,-23+bob],[8,-21+bob],[11,-16+bob],[8,-11+bob],[1,-9+bob],[-12,-11+bob],[-16,-14+bob]], 14);
-  P([[-17,-17+bob],[-12,-13+bob],[1,-13+bob],[9,-17+bob],[8,-11+bob],[1,-9+bob],[-12,-11+bob]], 13);
-  P([[-14,-22+bob],[-9,-24+bob],[0,-23+bob],[5,-21+bob],[-12,-20+bob]], 15);
-  if (!adult) {
-    const flutter = moving ? 4 + frame % 2 * 2 : air ? 5 : 0;
-    // The reference's pack and scarf sit on the animal's flank and neck.
-    P([[-12,-24+bob],[-3,-25+bob],[1,-21+bob],[-1,-12+bob],[-10,-11+bob],[-15,-16+bob]],18);
-    P([[-12,-22+bob],[-4,-23+bob],[-1,-20+bob],[-3,-13+bob],[-10,-13+bob],[-13,-16+bob]],7);
-    P([[-12,-22+bob],[-4,-22+bob],[-2,-19+bob],[-5,-17+bob],[-12,-18+bob]],8);
-    R(-8,-19+bob,2,3,23); R(-12,-15+bob,2,1,9);
-    P([[3,-23+bob],[-2,-24+bob],[-9-flutter,-22+bob],[-15-flutter,-23+bob],[-14-flutter,-18+bob],[-8,-19+bob],[4,-18+bob]],18);
-    P([[3,-22+bob],[-2,-23+bob],[-10-flutter,-21+bob],[-13-flutter,-22+bob],[-12-flutter,-19+bob],[-7,-20+bob],[4,-19+bob]],28);
-    R(-15,-20+bob,1,1,16); R(-15,-17+bob,2,1,17);
-  }
-
-  const headY = crouch + bob;
-  const h = (points: readonly (readonly [number, number])[], ink: number) =>
-    P(points.map(([dx, dy]) => [dx + stretch, dy + headY]), ink);
-  h([[1,-26],[4,-34],[10,-37],[17,-33],[19,-27],[24,-25],[25,-22],[22,-19],[13,-19],[10,-14],[6,-13],[2,-18]], stroke);
-  h([[3,-25],[5,-32],[11,-35],[17,-31],[18,-26],[22,-24],[23,-21],[20,-20],[13,-21],[9,-16],[6,-16],[4,-19]], 14);
-  h([[5,-32],[10,-35],[15,-34],[17,-29],[12,-30],[8,-28]], 15);
-  h([[9,-24],[14,-25],[19,-24],[23,-23],[22,-20],[16,-20],[11,-21],[9,-19]], 16);
-  h([[13,-34],[16,-42],[20,-43],[20,-39],[18,-34]], stroke);
-  h([[15,-35],[17,-41],[19,-42],[19,-39],[17,-35]], 15);
-  h([[6,-34],[1,-39],[-1,-43],[3,-45],[9,-42],[11,-36],[9,-34]], stroke);
-  h([[7,-35],[3,-39],[1,-42],[3,-43],[8,-41],[10,-37],[9,-35]], 15);
-  h([[7,-37],[4,-39],[3,-42],[5,-41],[8,-39],[9,-37]], 16);
-  if (!adult) {
-    h([[4,-20],[9,-18],[13,-20],[13,-16],[9,-13],[5,-15]], 19);
-    h([[5,-19],[9,-17],[13,-19],[12,-16],[8,-15],[5,-16]], 28);
-    h([[8,-34],[9,-40],[11,-41],[13,-39],[12,-34]],18);
-    h([[9,-35],[10,-40],[12,-39],[11,-35]],17);
-  }
-  R(22 + stretch, -24 + headY, 3, 3, 36);
-  const blink = pose === 'rest' || pose === 'death' || (pose === 'idle' && frame === 3);
-  R(15 + stretch, -30 + headY + Number(blink), 3, blink ? 1 : 4, 36);
-  if (!blink) R(16 + stretch, -30 + headY, 1, 1, 45);
+  polygon([[-19,-16],[-22,-20],[-16,-22],[-13,-18]],18);
+  polygon([[-18,-18],[-21,-20],[-16,-21],[-15,-19]],16);
+  polygon([[-18,-21],[-12,-25],[0,-25],[9,-23],[13,-17],[10,-10],[3,-7],[-12,-9],[-18,-13]],18);
+  polygon([[-17,-20],[-11,-24],[1,-23],[8,-21],[11,-16],[8,-11],[1,-9],[-12,-11],[-16,-14]],14);
+  polygon([[-17,-17],[-12,-13],[1,-13],[9,-17],[8,-11],[1,-9],[-12,-11]],13);
+  polygon([[-14,-22],[-9,-24],[0,-23],[5,-21],[-12,-20]],15);
+  polygon([[1,-26],[4,-34],[10,-37],[17,-33],[19,-27],[24,-25],[25,-22],[22,-19],[13,-19],[10,-14],[6,-13],[2,-18]],18);
+  polygon([[3,-25],[5,-32],[11,-35],[17,-31],[18,-26],[22,-24],[23,-21],[20,-20],[13,-21],[9,-16],[6,-16],[4,-19]],14);
+  polygon([[5,-32],[10,-35],[15,-34],[17,-29],[12,-30],[8,-28]],15);
+  polygon([[9,-24],[14,-25],[19,-24],[23,-23],[22,-20],[16,-20],[11,-21],[9,-19]],16);
+  polygon([[13,-34],[16,-42],[20,-43],[20,-39],[18,-34]],18);
+  polygon([[15,-35],[17,-41],[19,-42],[19,-39],[17,-35]],15);
+  polygon([[6,-34],[1,-39],[-1,-43],[3,-45],[9,-42],[11,-36],[9,-34]],18);
+  polygon([[7,-35],[3,-39],[1,-42],[3,-43],[8,-41],[10,-37],[9,-35]],15);
+  polygon([[7,-37],[4,-39],[3,-42],[5,-41],[8,-39],[9,-35]],16);
+  b.box(x+22*scale,y-24*scale,3*scale,3*scale,36);
+  b.box(x+15*scale,y-30*scale,3*scale,4*scale,36);
+  b.box(x+16*scale,y-30*scale,scale,scale,45);
 }
 
 export function paintFox(b: PixelBrush, x: number, y: number, state: FoxState, frame: number) {
@@ -88,10 +53,6 @@ export function paintFox(b: PixelBrush, x: number, y: number, state: FoxState, f
   P([[13,-24],[15,-35],[18,-33],[19,-27],[23,-34],[24,-31],[24,-26],[27,-22],[33,-21],[34,-18],[30,-17],[21,-18],[17,-15],[14,-17]], 28);
   P([[13,-20],[19,-20],[25,-21],[31,-20],[34,-18],[29,-17],[21,-17],[16,-14]], 17);
   R(25,-25,3,2,36); R(26,-25,1,1,23); R(34,-21,3,3,36);
-}
-
-export function puduTexture(scene: Phaser.Scene, pose: PuduPose, frame: number) {
-  return texture(scene, `pudu:${pose}:${frame}`, 64, 56, brush => paintPudu(brush, 29, 48, pose, frame));
 }
 
 export function foxTexture(scene: Phaser.Scene, state: FoxState, frame: number) {

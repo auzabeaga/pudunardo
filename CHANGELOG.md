@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.3.1 · Nueva hoja de Pudunardo
+
+- Hoja bípeda del protagonista en la partida, las cinemáticas y la Bitácora. Caminar, correr, agacharse y saltar usan fotogramas propios para cada lado.
+- Agacharse con S, flecha abajo o el botón táctil.
+
 ## 0.3.0 · La búsqueda de mamá
 
 - Campaña de tres capítulos con el guardián del bosque, Rulo y la jauría, y la cinemática de reencuentro.

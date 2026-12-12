@@ -3,8 +3,9 @@ import { VIEW } from '../config/platform';
 import { color } from '../config/palette';
 import type { FoxState } from '../systems/ArenaEncounter';
 import { Campaign, type CampaignEvent } from '../systems/Campaign';
-import { dogTexture, foxTexture, puduTexture, pumaTexture } from '../assets/Actors';
+import { dogTexture, foxTexture, pumaTexture } from '../assets/Actors';
 import { foliage, forestLayers, terrainTexture, waterTexture } from '../assets/ForestArt';
+import { loadPuduSprite, PUDU_SPRITE, puduFrame } from '../assets/PuduSprite';
 import type { Actions, PuduPose } from '../player/Pudu';
 
 export interface PlatformBridge {
@@ -16,7 +17,6 @@ export interface PlatformBridge {
   frame(campaign: Campaign): void;
 }
 
-const poses: PuduPose[] = ['idle','walk','run','jump','fall','land','dodge','butt','charge','eat','hurt','rest','death'];
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; ink: number }
 
 export class PlatformScene extends Phaser.Scene {
@@ -40,8 +40,12 @@ export class PlatformScene extends Phaser.Scene {
   private clock = 0;
   private previousCampaign?: Campaign;
   private renderedLevel?: Campaign['level'];
+  private playerPose?: PuduPose;
+  private poseTime = 0;
 
   constructor(private bridge: PlatformBridge) { super('platform'); }
+
+  preload() { loadPuduSprite(this); }
 
   create() {
     const level = this.bridge.campaign().level;
@@ -56,6 +60,7 @@ export class PlatformScene extends Phaser.Scene {
     this.particles = [];
     this.remainder = this.halt = this.clock = 0;
     this.previousCampaign = undefined;
+    this.playerPose = undefined;
     level.terrain.forEach((tile,i)=>this.add.image(tile.x,tile.y,terrainTexture(this,tile,i,level.weather)).setOrigin(0).setDepth(-1));
     for (const drop of level.waterfalls) {
       const view = this.add.image(drop.x,drop.y,waterTexture(this,0)).setOrigin(.5,0).setDisplaySize(42,drop.h).setDepth(-2);
@@ -74,14 +79,13 @@ export class PlatformScene extends Phaser.Scene {
       this.add.image(point.x-6,point.y+8,foliage(this,'root')).setOrigin(.5,1).setDepth(-2);
       this.add.image(point.x+21,point.y+8,foliage(this,'fungi')).setOrigin(.5,1).setDepth(1);
     }
-    for (const pose of poses) for (let i=0;i<4;i++) puduTexture(this,pose,i);
     for (const state of ['intro','observe','tell','attack','recover','phase','retreat','gone'] as const) {
       for (let i=0;i<4;i++) {
         foxTexture(this,state,i);
         if(level.boss==='puma')pumaTexture(this,state,i);
       }
     }
-    this.player = this.add.image(0,0,puduTexture(this,'idle',0)).setOrigin(29/64,48/56).setDepth(2);
+    this.player = this.add.image(0,0,PUDU_SPRITE.key,puduFrame('idle',1)).setOrigin(.5,PUDU_SPRITE.feet/PUDU_SPRITE.size).setDepth(2);
     this.boss = this.add.image(0,0,foxTexture(this,'intro',0)).setFlipX(true).setDepth(2);
     this.rulo = this.add.image(4203,310,dogTexture(this,'rulo',0)).setOrigin(.5,48/51).setFlipX(true).setDepth(2);
     this.guide = this.add.image(0,0,dogTexture(this,'guide',0)).setOrigin(.5,48/51).setScale(.56).setDepth(2);
@@ -134,12 +138,11 @@ export class PlatformScene extends Phaser.Scene {
     this.far.tilePositionX = Math.floor(cam.scrollX*.28);
     this.mid.tilePositionX = Math.floor(cam.scrollX*.58);
     const p = campaign.player;
-    const speed = p.pose==='run' ? 14 : p.pose==='walk' ? 9 : p.pose==='idle' ? 2 : 7;
-    const pFrame = p.pose==='idle'
-      ? (this.clock%4>3.65?3:Math.floor(this.clock*speed)%2)
-      : Math.floor(this.clock*speed)%4;
-    this.player.setTexture(puduTexture(this,p.pose,pFrame)).setPosition(Math.round(p.x),Math.round(p.y))
-      .setFlipX(p.facing<0).setAlpha(p.invulnerable>0 && Math.floor(p.invulnerable*19)%2 ? .58 : 1);
+    const pose = p.pose;
+    this.poseTime = this.playerPose === pose ? this.poseTime + dt : 0;
+    this.playerPose = pose;
+    this.player.setFrame(puduFrame(pose,p.facing,this.poseTime)).setPosition(Math.round(p.x),Math.round(p.y))
+      .setAlpha(p.invulnerable>0 && Math.floor(p.invulnerable*19)%2 ? .58 : 1);
     const g = this.signals;
     g.clear();
     const boss = campaign.boss;

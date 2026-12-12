@@ -83,12 +83,13 @@ input { accent-color: #a8ca58; }
 .journal-entry h3,.journal-entry p { margin: 0 0 4px; }
 .journal-entry i,.journal-entry a { font-size: 11px; }
 .journal-entry i { color: var(--muted); }
-.touch { display: none; gap: 5px; padding-top: 8px; justify-content: space-between; }
+.touch { display: none; flex-wrap: wrap; gap: 5px; padding-top: 8px; justify-content: space-between; }
 .touch, .touch * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.touch button { flex: 1; min-height: 44px; background: var(--forest); color: var(--paper); border: 1px solid var(--line); touch-action: none; padding: 0 4px; }
+.touch button { flex: 1; min-width: 42px; min-height: 44px; background: var(--forest); color: var(--paper); border: 1px solid var(--line); touch-action: none; padding: 0 4px; }
 .touch button:active { background: var(--line); }
 .direction { display: inline-block; width: 8px; height: 8px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); pointer-events: none; }
 .direction.left { transform: rotate(-135deg); }
+.direction.down { transform: rotate(135deg); }
 @media (any-pointer:coarse) { .touch:not([hidden]) { display: flex; } }
 
 .game-shell:is(:fullscreen, .expanded) {

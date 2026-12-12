@@ -9,7 +9,8 @@ import { DEFAULT_BINDINGS, LocalSave, type Progress } from './game/systems/Local
 import { CinematicScene } from './game/scenes/CinematicScene';
 import { PlatformScene } from './game/scenes/PlatformScene';
 import { PixelBrush } from './game/assets/PixelBrush';
-import { paintCat, paintDog, paintFox, paintPudu } from './game/assets/Actors';
+import { paintCat, paintDog, paintFox } from './game/assets/Actors';
+import puduPortrait from './game/assets/pudunardo-portrait.png';
 import { nextLevel } from './game/levels/campaign';
 import type { LevelNumber } from './game/levels/types';
 
@@ -32,6 +33,7 @@ let streamAt = 0;
 const portraits = new Map<string,string>();
 
 function portrait(asset: string) {
+  if (asset==='pudu') return puduPortrait;
   const existing = portraits.get(asset);
   if (existing) return existing;
   const art = document.createElement('canvas');
@@ -39,8 +41,7 @@ function portrait(asset: string) {
   const b = new PixelBrush(art.getContext('2d')!);
   b.box(0,0,66,66,6);
   b.oval(33,39,25,19,7);
-  if (asset==='pudu') paintPudu(b,30,53,'idle');
-  else if(asset==='fox') {
+  if (asset==='fox') {
     const fox = document.createElement('canvas'); fox.width=96;fox.height=48;
     paintFox(new PixelBrush(fox.getContext('2d')!),47,41,'observe',0);
     const ctx=art.getContext('2d')!;

@@ -13,6 +13,12 @@ export class PixelBrush {
     this.ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
   }
 
+  frame(frame: Phaser.Textures.Frame, x: number, y: number, scale: number) {
+    const image = frame.source.image;
+    if (image) this.ctx.drawImage(image, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight,
+      Math.round(x), Math.round(y), Math.round(frame.cutWidth * scale), Math.round(frame.cutHeight * scale));
+  }
+
   polygon(points: readonly Point[], ink: number) {
     this.ctx.fillStyle = cssColor(ink);
     const ys = points.map(p => p[1]);

@@ -38,7 +38,7 @@ Las pruebas de simulación prueban el movimiento, el combate y los guardados sin
 
 Empieza por un suelo, un salto obligatorio, un refugio y una salida. Dibuja una ruta en papel y tradúcela a rectángulos de terreno. Usa los [tipos de nivel](../src/game/levels/types.ts) y compara el resultado con los [capítulos 2 y 3](../src/game/levels/campaign.ts). Cambia una dificultad a la vez. Los tiempos de carga, resistencia y ataques están en la [configuración del juego](../src/game/config/platform.ts).
 
-Para crear un personaje, fija su tamaño y el punto donde tocan el suelo sus patas. Pide poses concretas y revisa el resultado a tamaño de juego. [Actors.ts](../src/game/assets/Actors.ts) dibuja los sprites originales con la paleta del proyecto. Conserva la procedencia y las licencias de recursos externos. Para textos educativos, comprueba los datos con fuentes primarias y deja las escenas ficticias en el guion. [Fuentes de la Bitácora](FUENTES.md).
+Para crear un personaje, fija su tamaño y el punto donde tocan el suelo sus patas. Pide poses concretas y revisa el resultado a tamaño de juego. [PuduSprite.ts](../src/game/assets/PuduSprite.ts) conecta una hoja aprobada con las poses del protagonista. [Actors.ts](../src/game/assets/Actors.ts) dibuja los demás animales con la paleta del proyecto. Conserva la procedencia y las licencias de recursos externos. Para textos educativos, comprueba los datos con fuentes primarias y deja las escenas ficticias en el guion. [Fuentes de la Bitácora](FUENTES.md).
 
 ## 5. Publica tu versión
 

@@ -3,7 +3,7 @@ import type { LevelNumber } from '../levels/types';
 import { JOURNAL } from '../config/story';
 
 export const DEFAULT_BINDINGS = {
-  left: 'KeyA', right: 'KeyD', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', interact: 'KeyE', pause: 'Escape',
+  left: 'KeyA', right: 'KeyD', jump: 'Space', dodge: 'ShiftLeft', attack: 'KeyJ', interact: 'KeyE', pause: 'Escape', crouch:'KeyS',
 };
 export type ActionName = keyof typeof DEFAULT_BINDINGS;
 export type Bindings = Record<ActionName, string>;
@@ -50,9 +50,15 @@ export class LocalSave {
     const bindings = { ...DEFAULT_BINDINGS };
     const source = raw?.bindings;
     if (source && typeof source === 'object') {
+      const saved = source as Record<string, unknown>;
       for (const action of Object.keys(bindings) as ActionName[]) {
-        const code = (source as Record<string, unknown>)[action];
+        const code = saved[action];
         if (typeof code === 'string' && /^[A-Za-z0-9]{2,24}$/.test(code)) bindings[action] = code;
+      }
+      if (saved.crouch === undefined) {
+        const occupied = new Set(Object.entries(bindings).filter(([action]) => action !== 'crouch').map(([,code]) => code));
+        const crouchKeys = [DEFAULT_BINDINGS.crouch,'ArrowDown','KeyC','KeyX','KeyV','KeyZ','KeyQ','ControlLeft'];
+        bindings.crouch = crouchKeys.find(code => !occupied.has(code)) ?? DEFAULT_BINDINGS.crouch;
       }
     }
     return {

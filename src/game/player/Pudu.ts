@@ -10,10 +10,11 @@ export interface Actions {
   attackHeld: boolean;
   attackReleased: boolean;
   interact: boolean;
+  crouch?: boolean;
 }
 
 export type PuduPose = 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'land' | 'dodge'
-  | 'butt' | 'charge' | 'eat' | 'hurt' | 'rest' | 'death';
+  | 'butt' | 'charge' | 'eat' | 'hurt' | 'rest' | 'death' | 'crouch';
 
 export class Pudu implements Body {
   vx = 0;
@@ -32,6 +33,7 @@ export class Pudu implements Body {
   eat = 0;
   hurt = 0;
   land = 0;
+  private crouching = false;
   private coyote = 0;
   private bufferedJump = 0;
   private dodgeDirection: -1 | 1 = 1;
@@ -51,6 +53,7 @@ export class Pudu implements Body {
     if (this.staminaDelay <= 0) this.stamina = Math.min(PLAYER.stamina, this.stamina + PLAYER.staminaRegen * dt);
     this.coyote = this.grounded ? PLAYER.coyote : Math.max(0, this.coyote - dt);
     this.bufferedJump = input.jump ? PLAYER.jumpBuffer : Math.max(0, this.bufferedJump - dt);
+    this.crouching = Boolean(input.crouch && this.grounded);
     if (this.hurt <= 0) {
       if (input.move && this.dodgeTime <= 0 && this.attackTime <= 0) this.facing = input.move < 0 ? -1 : 1;
       if (input.dodge && this.dodgeTime <= 0 && this.attackTime <= 0 && this.stamina >= PLAYER.dodgeCost) {
@@ -74,7 +77,8 @@ export class Pudu implements Body {
       if (this.dodgeTime > 0) {
         this.vx = this.dodgeDirection * PLAYER.dodgeSpeed;
       } else {
-        const speed = this.attackTime > .16 ? this.facing * 134 : input.move * PLAYER.speed * (this.charge > .13 ? .55 : 1);
+        const move = this.crouching ? 0 : input.move;
+        const speed = this.attackTime > .16 ? this.facing * 134 : move * PLAYER.speed * (this.charge > .13 ? .55 : 1);
         this.vx = toward(this.vx, speed, (speed ? PLAYER.acceleration : PLAYER.braking) * dt);
       }
       if (this.bufferedJump > 0 && this.coyote > 0 && this.dodgeTime <= 0) {
@@ -114,6 +118,7 @@ export class Pudu implements Body {
     if (this.rest > 0 && Math.abs(this.vx) < 15) return 'rest';
     if (!this.grounded) return this.vy < 0 ? 'jump' : 'fall';
     if (this.land > 0) return 'land';
+    if (this.crouching) return 'crouch';
     if (this.charge > .14) return 'charge';
     if (Math.abs(this.vx) > 105) return 'run';
     if (Math.abs(this.vx) > 9) return 'walk';
