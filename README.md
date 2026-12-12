@@ -2,9 +2,9 @@
 
 Un pequeño pudú sigue las huellas de su madre en la selva valdiviana. **Pudunardo** es un juego de plataformas y acción 2D de un jugador con arte pixelado original, narración ambiental y combates marcados por la observación y el tiempo de respuesta.
 
-La versión **0.2.0** contiene el prólogo panorámico y la sección jugable de **El bosque de la infancia**, desde las primeras huellas hasta el encuentro con el zorro y la llegada de Rulo. Los otros dos capítulos y el desenlace quedan en desarrollo.
+La versión **0.3.0** incluye tres capítulos, desde las primeras huellas de **El bosque de la infancia** hasta el reencuentro con la madre. Los senderos tienen patrullas de zorros y perros, rutas elevadas y refugios. En el tercer capítulo, el perrito Miga acompaña a Pudunardo y lo ayuda a recuperar resistencia.
 
-[Jugar](https://pudunardo.vercel.app/) · [Repositorio](https://github.com/auzabeaga/pudunardo)
+[Jugar](https://pudunardo.vercel.app/) · [Tutorial para crear juegos con IA](docs/TUTORIAL-IA.md)
 
 ## Ejecutar localmente
 
@@ -26,7 +26,7 @@ Abre [http://127.0.0.1:5173](http://127.0.0.1:5173). Los recursos se generan en 
 | E | Comer, descansar o guardar según el contexto |
 | Escape | Pausar. En el prólogo permite omitirlo |
 
-Los ajustes permiten reasignar teclas, ajustar música y sonidos y reducir movimiento. Los dispositivos táctiles tienen los controles bajo el juego.
+Los ajustes permiten reasignar teclas, ajustar música y sonidos y reducir movimiento. El botón **Pantalla completa** amplía el juego. Los dispositivos táctiles tienen controles propios bajo el juego.
 
 - `npm test` prueba simulación, combate y guardado.
 - `npm run test:browser` ejecuta los recorridos de Playwright con Chrome instalado.

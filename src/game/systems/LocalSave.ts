@@ -1,4 +1,5 @@
-import { CHILDHOOD } from '../levels/childhood';
+import { LEVELS } from '../levels/campaign';
+import type { LevelNumber } from '../levels/types';
 import { JOURNAL } from '../config/story';
 
 export const DEFAULT_BINDINGS = {
@@ -13,24 +14,29 @@ export interface Settings {
   bindings: Bindings;
 }
 export interface Progress {
+  level: LevelNumber;
   checkpoint?: string;
-  foxDefeated: boolean;
-  completed: boolean;
+  bossDefeated: boolean;
+  chapterCleared: boolean;
   discoveries: string[];
 }
-const PROGRESS = 'pudunardo.platform.progress.v1';
+const PROGRESS = 'pudunardo.platform.progress.v2';
+const LEGACY_PROGRESS = 'pudunardo.platform.progress.v1';
 const SETTINGS = 'pudunardo.platform.settings.v1';
 
 export class LocalSave {
   constructor(private readonly storage: Pick<Storage, 'getItem' | 'setItem'> | undefined) {}
 
   progress(): Progress | undefined {
-    const raw = this.read(PROGRESS);
-    if (!raw || typeof raw.foxDefeated !== 'boolean') return;
+    const raw = this.read(PROGRESS)??this.read(LEGACY_PROGRESS);
+    if (!raw) return;
+    const level = raw.level===2||raw.level===3 ? raw.level : 1;
+    const bossDefeated = raw.bossDefeated===true||raw.foxDefeated===true;
     return {
-      checkpoint: CHILDHOOD.checkpoints.find(point => point.id === raw.checkpoint)?.id,
-      foxDefeated: raw.foxDefeated,
-      completed: raw.foxDefeated && raw.completed === true,
+      level,
+      checkpoint: LEVELS[level].checkpoints.find(point => point.id === raw.checkpoint)?.id,
+      bossDefeated,
+      chapterCleared: bossDefeated&&(raw.chapterCleared===true||raw.completed===true),
       discoveries: Array.isArray(raw.discoveries)
         ? [...new Set(raw.discoveries.filter(id => JOURNAL.some(entry => entry.id === id)))]
         : [],

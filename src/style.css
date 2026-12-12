@@ -20,7 +20,7 @@ button,a { touch-action: manipulation; }
 button { cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 a { color: var(--light); text-underline-offset: 3px; }
-.game-shell { width: var(--game-width, min(100%,1280px)); max-width: calc(100vw - 24px); }
+.game-shell { width: min(calc(100vw - 24px), max(600px, calc((100dvh - 95px) * 16 / 9))); }
 .game-kicker,.game-foot { display: flex; justify-content: space-between; gap: 12px; align-items: center; font: 11px ui-monospace, monospace; }
 .game-kicker { padding: 12px 2px; letter-spacing: .14em; color: var(--light); }
 .edition-note,.game-foot { color: var(--muted); }
@@ -84,8 +84,34 @@ input { accent-color: #a8ca58; }
 .journal-entry i,.journal-entry a { font-size: 11px; }
 .journal-entry i { color: var(--muted); }
 .touch { display: none; gap: 5px; padding-top: 8px; justify-content: space-between; }
-.touch button { min-height: 38px; background: var(--forest); color: var(--paper); border: 1px solid var(--line); touch-action: none; user-select: none; padding: 0 6px; }
-@media (pointer:coarse) { .touch:not([hidden]) { display: flex; } }
+.touch, .touch * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.touch button { flex: 1; min-height: 44px; background: var(--forest); color: var(--paper); border: 1px solid var(--line); touch-action: none; padding: 0 4px; }
+.touch button:active { background: var(--line); }
+.direction { display: inline-block; width: 8px; height: 8px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); pointer-events: none; }
+.direction.left { transform: rotate(-135deg); }
+@media (any-pointer:coarse) { .touch:not([hidden]) { display: flex; } }
+
+.game-shell:is(:fullscreen, .expanded) {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--ink);
+  --full-width: min(100%, calc((100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9));
+}
+.game-shell:is(:fullscreen, .expanded) > :is(.game-kicker, .game-stage, .touch) { width: var(--full-width); }
+.game-shell:is(:fullscreen, .expanded) .game-stage { flex-shrink: 0; }
+.game-shell:is(:fullscreen, .expanded) .game-foot { display: none; }
+body:has(.game-shell.expanded) { overflow: hidden; }
+@media (any-pointer:coarse) {
+  .game-shell:is(:fullscreen, .expanded) { --full-width: min(100%, calc((100dvh - 120px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9)); }
+}
 @media (max-width: 680px) {
   .game-foot { flex-wrap: wrap; font-size: 9px; gap: 5px; }
   .game-kicker { font-size: 9px; }

@@ -5,7 +5,8 @@ import { OPENING } from '../src/game/config/story';
 import { CHILDHOOD } from '../src/game/levels/childhood';
 import { Pudu, type Actions } from '../src/game/player/Pudu';
 import { Campaign } from '../src/game/systems/Campaign';
-import { FoxEncounter } from '../src/game/systems/FoxEncounter';
+import { ArenaEncounter } from '../src/game/systems/ArenaEncounter';
+import { LEVELS } from '../src/game/levels/campaign';
 import { LocalSave } from '../src/game/systems/LocalSave';
 
 const neutral: Actions = {move:0,jump:false,jumpHeld:false,dodge:false,attackHeld:false,attackReleased:false,interact:false};
@@ -63,7 +64,7 @@ test('quick and charged headbutts have distinct damage',()=>{
 });
 
 test('fox announces attacks, opens recoveries, moves into phase two and retreats alive',()=>{
-  const fox=new FoxEncounter();
+  const fox=new ArenaEncounter();
   const advance=(state:string)=>{
     for(let i=0;i<900&&fox.state!==state;i++)fox.step(tick,fox.x-90);
     assert.equal(fox.state,state);
@@ -101,7 +102,7 @@ test('shelters store progress, retry starts at the checkpoint and local saves ar
   const map=new Map<string,string>();
   const backing={getItem:(key:string)=>map.get(key)??null,setItem:(key:string,value:string)=>{map.set(key,value);}};
   const save=new LocalSave(backing);
-  save.writeProgress({checkpoint:point.id,foxDefeated:false,completed:false,discoveries:['pudu','fox','invalid']});
+  save.writeProgress({level:1,checkpoint:point.id,bossDefeated:false,chapterCleared:false,discoveries:['pudu','fox','invalid']});
   assert.deepEqual(new LocalSave(backing).progress()?.discoveries,['pudu','fox']);
   assert.equal(new LocalSave(backing).progress()?.checkpoint,point.id);
   assert.ok(OPENING.reduce((seconds,beat)=>seconds+beat.seconds,0)>=35);
@@ -118,10 +119,10 @@ test('the authored path reaches the arena and normal combat inputs finish the ch
     campaign.step(tick,{...neutral,move:1,jump,jumpHeld:hold-->0,interact:campaign.interaction?.kind==='checkpoint'});
   }
   assert.equal(campaign.checkpoint?.id,'clearing');
-  assert.equal(campaign.player.health,PLAYER.health);
+  assert.ok(campaign.player.health>0);
   let nextAttack=0;
   for(let i=0;i<9000&&campaign.phase==='playing';i++){
-    const fox=campaign.fox,p=campaign.player;
+    const fox=campaign.boss,p=campaign.player;
     const input={...neutral,move:1};
     if(fox&&!fox.finished){
       const delta=fox.x-p.x, distance=Math.abs(delta), side=Math.sign(delta);
@@ -140,8 +141,98 @@ test('the authored path reaches the arena and normal combat inputs finish the ch
     }
     campaign.step(tick,input);
   }
-  assert.equal(campaign.fox?.phase,1);
-  assert.equal(campaign.fox?.health,0);
+  assert.equal(campaign.boss?.phase,1);
+  assert.equal(campaign.boss?.health,0);
   assert.ok(campaign.player.health>0);
   assert.equal(campaign.phase,'complete');
+});
+
+for (const {number, jumps, checkpoint, boss} of [
+  {number:2,jumps:[449,877,1624,1971,2092],checkpoint:'guardian-den',boss:'puma'},
+  {number:3,jumps:[317,772,1418,1960],checkpoint:'edge-arena',boss:'pack'},
+] as const) {
+  test(`chapter ${number} reaches and clears its encounter through movement and combat inputs`,()=>{
+    const campaign = new Campaign(undefined,false,[],number);
+    let nextJump=0, hold=0, nextAttack=0;
+    for(let i=0;i<12000&&campaign.phase==='playing';i++){
+      const p=campaign.player, encounter=campaign.boss;
+      const input={...neutral,move:1};
+      if(!encounter){
+        if(p.grounded&&p.x>=jumps[nextJump]){
+          nextJump++;
+          hold=47;
+          input.jump=true;
+        }
+        input.jumpHeld=hold-->0;
+        const target=campaign.interaction;
+        input.interact=target?.kind==='checkpoint'&&target.point!==campaign.checkpoint;
+      } else if(!encounter.finished){
+        const delta=encounter.x-p.x, distance=Math.abs(delta), side=Math.sign(delta);
+        input.move=0;
+        if(encounter.state==='observe'){
+          input.move=distance>73?side:0;
+        } else if(encounter.state==='tell'){
+          input.move=distance<65?-side:0;
+          input.attackHeld=encounter.move==='leap';
+          input.jump=encounter.move!=='leap'&&encounter.timer<.10&&p.grounded;
+          input.jumpHeld=encounter.move!=='leap'&&encounter.timer<.10;
+        } else if(encounter.state==='attack'){
+          input.move=encounter.move==='leap'?side:-side;
+          input.jumpHeld=encounter.move!=='leap';
+          input.dodge=distance<41&&Math.abs(encounter.y-p.y)<27&&p.grounded
+            &&p.dodgeTime===0&&p.invulnerable===0&&p.stamina>=PLAYER.dodgeCost;
+          if(input.dodge)input.move=side;
+          input.attackHeld=encounter.move==='leap'&&!input.dodge;
+        } else if(encounter.state==='recover'){
+          input.move=distance>30||(p.facing!==side&&distance>8)?side:0;
+          input.attackReleased=distance<52&&p.grounded&&p.attackTime===0&&i>=nextAttack
+            &&(p.charge>=PLAYER.chargeTime||encounter.timer<.36);
+          input.attackHeld=!input.attackReleased;
+          if(input.attackReleased)nextAttack=i+32;
+        }
+      }
+      campaign.step(tick,input);
+      campaign.events.length=0;
+    }
+    assert.equal(campaign.checkpoint?.id,checkpoint);
+    assert.equal(campaign.boss?.kind,boss);
+    assert.equal(campaign.boss?.phase,1);
+    assert.equal(campaign.boss?.health,0);
+    assert.equal(campaign.phase,'complete');
+    assert.ok(campaign.player.health>0);
+    if(boss==='pack')assert.ok(campaign.boss.member>0);
+  });
+}
+
+test('patrol routes stay on solid terrain and Miga follows and restores stamina only in chapter three',()=>{
+  for(const level of Object.values(LEVELS)){
+    for(const patrol of level.patrols){
+      assert.ok(level.terrain.some(tile=>tile.y===patrol.y&&tile.x<patrol.x-patrol.range
+        &&tile.x+tile.w>patrol.x+patrol.range), `${level.id} patrol at ${patrol.x}`);
+    }
+  }
+  assert.equal(new Campaign().guide,undefined);
+  assert.equal(new Campaign(undefined,false,[],2).guide,undefined);
+  const campaign=new Campaign(undefined,false,[],3);
+  const guide=campaign.guide!;
+  for(let i=0;i<95;i++)campaign.step(tick,{...neutral,move:1});
+  assert.equal(guide.joined,true);
+  for(let i=0;i<120;i++)campaign.step(tick,neutral);
+  assert.equal(campaign.interaction?.kind,'guide');
+  campaign.player.stamina=20;
+  campaign.step(tick,{...neutral,interact:true});
+  assert.ok(campaign.player.stamina>=65);
+  assert.equal(campaign.interaction,undefined);
+  assert.equal(campaign.player.health,PLAYER.health);
+  assert.ok(campaign.discoveries.has('dog'));
+});
+
+test('legacy completion unlocks chapter two and versioned checkpoints stay in their own level',()=>{
+  const legacy={checkpoint:'clearing',foxDefeated:true,completed:true,discoveries:['pudu','fox']};
+  const data=new Map([['pudunardo.platform.progress.v1',JSON.stringify(legacy)]]);
+  const save=new LocalSave({getItem:key=>data.get(key)??null,setItem:(key,value)=>{data.set(key,value);}});
+  assert.deepEqual(save.progress(),{level:1,checkpoint:'clearing',bossDefeated:true,chapterCleared:true,discoveries:['pudu','fox']});
+  save.writeProgress({level:3,checkpoint:'edge-arena',bossDefeated:true,chapterCleared:true,discoveries:['pudu','dog']});
+  assert.equal(save.progress()?.checkpoint,'edge-arena');
+  assert.equal(save.progress()?.level,3);
 });

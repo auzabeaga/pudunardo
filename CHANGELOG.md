@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.3.0 · La búsqueda de mamá
+
+- Campaña de tres capítulos con el guardián del bosque, Rulo y la jauría, y la cinemática de reencuentro.
+- Sprite cuadrúpedo actualizado, nuevas escenas de bosque, fichas de flora y fauna con fuentes chilenas, y patrullas de perros y zorros.
+- Miga se une desde el tercer capítulo y puede recuperar resistencia. El guardado local continúa partidas de la versión anterior.
+- Pantalla completa, controles táctiles sin selección de texto y tutorial de desarrollo con IA en el repositorio.
+
 ## 0.2.0 · El bosque de la infancia
 
 - Nueva dirección lateral con plataformas, esquiva, cabezazo y combate contra el zorro.

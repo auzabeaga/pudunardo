@@ -13,8 +13,8 @@ Pudunardo es un pudú joven que busca a su madre. En la partida, el bosque orien
 
 | Capítulo | Dirección |
 | --- | --- |
-| El bosque de la infancia | Bosque cálido, primeras huellas y encuentro con el zorro. Sección jugable. |
-| El guardián del bosque | Bosque antiguo bajo lluvia, encuentro opcional con la güiña y combate con el puma. En planificación. |
-| Donde termina el bosque | Hábitat fragmentado, emboscada de la jauría y reencuentro con la madre. En planificación. |
+| El bosque de la infancia | Bosque cálido, primeras huellas, alerce y encuentro con el zorro. |
+| El guardián del bosque | Bosque antiguo bajo lluvia, ruta entre cascadas, observación opcional de la güiña y combate con el puma. |
+| Donde termina el bosque | Hábitat fragmentado, Miga como compañero, emboscada de la jauría y reencuentro con la madre. |
 
-La duración de 25–40 minutos corresponde a la campaña completa prevista. La transformación de Rulo habla de abandono y de responsabilidad humana. Busca que la historia distinga la convivencia responsable y la depredación natural de las amenazas causadas por el libre tránsito y el abandono.
+Las patrullas de perros y zorros tienen un tramo fijo y avisan antes de embestir. El puma alterna saltos y ataques a ras de suelo. En la jauría, un perro ataca por turno y los otros esperan en el borde de la arena. Miga espera fuera de los combates y recupera resistencia una vez por intento. El abandono y el libre tránsito de perros se abordan en la historia y en la Bitácora. [Fuentes](FUENTES.md).

@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { PixelBrush, texture } from './PixelBrush';
 import type { PuduPose } from '../player/Pudu';
-import type { FoxState } from '../systems/FoxEncounter';
+import type { FoxState } from '../systems/ArenaEncounter';
 
 const gait = [[0, 0], [-5, 4], [0, 0], [5, -4]] as const;
 
@@ -31,8 +31,15 @@ export function paintPudu(b: PixelBrush, x: number, y: number, pose: PuduPose, f
   P([[-17,-17+bob],[-12,-13+bob],[1,-13+bob],[9,-17+bob],[8,-11+bob],[1,-9+bob],[-12,-11+bob]], 13);
   P([[-14,-22+bob],[-9,-24+bob],[0,-23+bob],[5,-21+bob],[-12,-20+bob]], 15);
   if (!adult) {
-    R(-13,-20+bob,2,2,16); R(-8,-22+bob,2,1,17); R(-6,-18+bob,2,1,16);
-    R(-2,-21+bob,2,1,16); R(-12,-16+bob,1,1,16);
+    const flutter = moving ? 4 + frame % 2 * 2 : air ? 5 : 0;
+    // The reference's pack and scarf sit on the animal's flank and neck.
+    P([[-12,-24+bob],[-3,-25+bob],[1,-21+bob],[-1,-12+bob],[-10,-11+bob],[-15,-16+bob]],18);
+    P([[-12,-22+bob],[-4,-23+bob],[-1,-20+bob],[-3,-13+bob],[-10,-13+bob],[-13,-16+bob]],7);
+    P([[-12,-22+bob],[-4,-22+bob],[-2,-19+bob],[-5,-17+bob],[-12,-18+bob]],8);
+    R(-8,-19+bob,2,3,23); R(-12,-15+bob,2,1,9);
+    P([[3,-23+bob],[-2,-24+bob],[-9-flutter,-22+bob],[-15-flutter,-23+bob],[-14-flutter,-18+bob],[-8,-19+bob],[4,-18+bob]],18);
+    P([[3,-22+bob],[-2,-23+bob],[-10-flutter,-21+bob],[-13-flutter,-22+bob],[-12-flutter,-19+bob],[-7,-20+bob],[4,-19+bob]],28);
+    R(-15,-20+bob,1,1,16); R(-15,-17+bob,2,1,17);
   }
 
   const headY = crouch + bob;
@@ -47,6 +54,12 @@ export function paintPudu(b: PixelBrush, x: number, y: number, pose: PuduPose, f
   h([[6,-34],[1,-39],[-1,-43],[3,-45],[9,-42],[11,-36],[9,-34]], stroke);
   h([[7,-35],[3,-39],[1,-42],[3,-43],[8,-41],[10,-37],[9,-35]], 15);
   h([[7,-37],[4,-39],[3,-42],[5,-41],[8,-39],[9,-37]], 16);
+  if (!adult) {
+    h([[4,-20],[9,-18],[13,-20],[13,-16],[9,-13],[5,-15]], 19);
+    h([[5,-19],[9,-17],[13,-19],[12,-16],[8,-15],[5,-16]], 28);
+    h([[8,-34],[9,-40],[11,-41],[13,-39],[12,-34]],18);
+    h([[9,-35],[10,-40],[12,-39],[11,-35]],17);
+  }
   R(22 + stretch, -24 + headY, 3, 3, 36);
   const blink = pose === 'rest' || pose === 'death' || (pose === 'idle' && frame === 3);
   R(15 + stretch, -30 + headY + Number(blink), 3, blink ? 1 : 4, 36);
@@ -85,20 +98,58 @@ export function foxTexture(scene: Phaser.Scene, state: FoxState, frame: number) 
   return texture(scene, `fox:${state}:${frame}`, 96, 48, brush => paintFox(brush, 49, 42, state, frame));
 }
 
-export function ruloTexture(scene: Phaser.Scene, blink: boolean) {
-  return texture(scene,`rulo:${Number(blink)}`,82,51,b=>{
+export function paintDog(b: PixelBrush, kind: 'rulo' | 'dog' | 'guide', frame: number, running = false) {
+    const blink = !running&&frame===3;
+    const coat = kind==='guide'?15:kind==='dog'?13:41;
+    const light = kind==='guide'?17:kind==='dog'?14:42;
+    const ear = kind==='guide'?14:kind==='dog'?18:39;
+    const [rear, front] = running ? gait[frame%4] : [0,0];
     b.polygon([[16,33],[8,25],[9,17],[14,15],[13,21],[21,30]],18);
-    b.line(11,18,11,23,42,2);
-    for(const [x,y] of [[22,39],[28,40],[48,39],[53,39]]){
-      b.box(x,y,5,9,18);b.box(x+1,y,3,6,41);
+    b.line(11,18,11,23,light,2);
+    for(const [x,y,s] of [[22,39,rear],[28,40,-rear],[48,39,front],[53,39,-front]]){
+      b.polygon([[x,y],[x+5,y],[x+s+5,y+9],[x+s,y+9]],18);
+      b.line(x+2,y+1,x+s+2,y+6,coat,2);
     }
     b.polygon([[15,31],[22,25],[41,24],[49,23],[53,28],[56,39],[48,44],[23,43],[17,39]],18);
-    b.polygon([[17,32],[23,27],[40,26],[48,25],[53,30],[53,38],[47,41],[23,41],[19,38]],41);
-    b.polygon([[20,30],[26,27],[38,26],[45,28],[42,33],[25,33]],42);
+    b.polygon([[17,32],[23,27],[40,26],[48,25],[53,30],[53,38],[47,41],[23,41],[19,38]],coat);
+    b.polygon([[20,30],[26,27],[38,26],[45,28],[42,33],[25,33]],light);
     b.polygon([[45,26],[45,16],[52,10],[63,11],[68,16],[67,23],[75,24],[77,28],[74,32],[64,34],[54,34]],18);
-    b.polygon([[47,25],[46,17],[53,12],[62,13],[66,17],[66,24],[74,25],[75,28],[72,30],[62,32],[54,32]],42);
-    b.polygon([[54,14],[49,16],[46,22],[46,29],[50,33],[54,31],[56,22]],39);
-    b.polygon([[61,25],[68,24],[75,26],[75,29],[70,31],[63,31],[60,29]],44);
+    b.polygon([[47,25],[46,17],[53,12],[62,13],[66,17],[66,24],[74,25],[75,28],[72,30],[62,32],[54,32]],light);
+    b.polygon([[54,14],[49,16],[46,22],[46,29],[50,33],[54,31],[56,22]],ear);
+    b.polygon([[61,25],[68,24],[75,26],[75,29],[70,31],[63,31],[60,29]],kind==='guide'?17:44);
+    if(kind==='guide') {
+      b.line(48,29,53,37,7,2);
+      b.box(53,36,2,3,23);
+      b.box(65,30,3,1,13);
+    }
     b.box(63,blink?21:19,2,blink?1:3,36);b.box(74,25,3,3,36);
-  });
+}
+
+export function dogTexture(scene: Phaser.Scene, kind: 'rulo'|'dog'|'guide', frame: number, running = false) {
+  return texture(scene,`dog:${kind}:${frame}:${running}`,82,51,b=>paintDog(b,kind,frame,running));
+}
+
+export function paintCat(b: PixelBrush,x: number,y: number,frame: number,crouch: boolean,guina = false) {
+  const low=crouch?6:0, ink=guina?14:21, light=guina?15:22;
+  const p=(points: readonly (readonly [number,number])[],color:number) =>
+    b.polygon(points.map(([dx,dy])=>[x+dx,y+dy+(dy<-8?low:0)] as const),color);
+  p([[-28,-23],[-45,-24],[-55,-18],[-62,-15],[-62,-9],[-53,-11],[-40,-17],[-25,-16]],18);
+  p([[-30,-22],[-45,-22],[-56,-15],[-60,-14],[-60,-11],[-54,-13],[-42,-19],[-28,-18]],ink);
+  const [back,front]=gait[frame%4];
+  for(const [at,stride] of [[-24,back],[-17,-back],[17,front],[24,-front]]){
+    p([[at-4,-19],[at+4,-18],[at+stride+3,-1],[at+stride-5,-1],[at-7,-14]],18);
+    p([[at-2,-17],[at+2,-15],[at+stride+1,-4],[at+stride-3,-4],[at-5,-13]],ink);
+  }
+  p([[-34,-24],[-23,-36],[-7,-34],[13,-36],[23,-39],[38,-33],[41,-23],[31,-16],[19,-12],[-18,-12],[-30,-17]],18);
+  p([[-32,-23],[-22,-33],[-7,-31],[14,-33],[23,-36],[36,-31],[39,-24],[30,-18],[18,-14],[-17,-14],[-28,-18]],ink);
+  p([[-28,-22],[-19,-32],[-10,-30],[12,-31],[22,-35],[28,-32],[24,-25],[6,-23]],light);
+  p([[21,-32],[20,-42],[24,-47],[31,-44],[32,-38],[37,-39],[41,-35],[44,-32],[51,-28],[50,-24],[42,-21],[30,-23],[23,-19]],18);
+  p([[23,-32],[22,-42],[25,-45],[29,-42],[30,-36],[36,-37],[40,-33],[42,-30],[48,-27],[48,-25],[42,-23],[31,-25],[25,-22]],ink);
+  p([[33,-29],[40,-29],[48,-26],[46,-24],[40,-23],[35,-25]],17);
+  b.box(x+39,y-33+low,3,2,36);b.box(x+39,y-33+low,1,1,23);
+  if(guina)for(const [dx,dy] of [[-23,-27],[-17,-21],[-9,-29],[-4,-22],[1,-27],[8,-22],[14,-29],[22,-26]]) b.box(x+dx,y+dy+low,3,2,12);
+}
+
+export function pumaTexture(scene: Phaser.Scene,state:FoxState,frame:number) {
+  return texture(scene,`puma:${state}:${frame}`,128,56,b=>paintCat(b,66,50,state==='attack'||state==='observe'?frame:0,state==='tell'||state==='recover'));
 }

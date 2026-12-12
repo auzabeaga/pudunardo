@@ -50,29 +50,75 @@ test('fox fight HUD, real headbutt input, transition, retry and completion',asyn
   await page.keyboard.down('KeyD');
   await expect(page.locator('#boss')).toBeVisible();
   await page.keyboard.up('KeyD');
-  await page.waitForFunction(()=>window.__PUDU__.campaign.fox?.state==='tell',undefined,{timeout:12000});
+  await page.waitForFunction(()=>window.__PUDU__.campaign.boss?.state==='tell',undefined,{timeout:12000});
   await page.screenshot({path:'test-results/pudunardo-zorro.png'});
   // Prepare a visible vulnerability window at fighting range; the attack still goes through real keys.
   await page.evaluate(()=>{
-    const {player,fox}=window.__PUDU__.campaign;
-    Object.assign(fox!,{state:'recover',timer:5,x:3808,vx:0,health:8});
+    const {player,boss}=window.__PUDU__.campaign;
+    Object.assign(boss!,{state:'recover',timer:5,x:3808,vx:0,health:8});
     Object.assign(player,{x:3770,y:310,vx:0,vy:0,facing:1});
   });
   await page.keyboard.down('KeyJ');
   await page.waitForTimeout(570);
   await page.keyboard.up('KeyJ');
-  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.fox?.health)).toBe(6);
-  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.fox?.phase)).toBe(1);
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.boss?.health)).toBe(6);
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.boss?.phase)).toBe(1);
   await page.evaluate(()=>{window.__PUDU__.campaign.player.health=0;});
   await expect(page.getByRole('heading',{name:'Volver al refugio'})).toBeVisible();
   await page.getByRole('button',{name:'Reintentar'}).click();
   await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.player.x)).toBe(3480);
   await page.evaluate(()=>{
     const campaign=window.__PUDU__.campaign;
-    campaign.foxDefeated=true;
+    campaign.bossDefeated=true;
     campaign.player.x=4175;
   });
   await expect(page.getByRole('heading',{name:'Más allá del claro'})).toBeVisible();
+  await page.getByRole('button',{name:'Ir al capítulo 2'}).click();
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.number)).toBe(2);
+  await page.keyboard.down('KeyD');
+  await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.player.x)).toBeGreaterThan(120);
+  await page.keyboard.up('KeyD');
+  await page.screenshot({path:'test-results/pudunardo-lluvia.png'});
+});
+
+test('chapter three has a friendly guide and completes the story on touch screens',async({browser})=>{
+  const context=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
+  try {
+    const page=await context.newPage();
+    const errors:string[]=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.addInitScript(()=>localStorage.setItem('pudunardo.platform.progress.v2',JSON.stringify({
+      level:2,checkpoint:'guardian-den',bossDefeated:true,chapterCleared:true,discoveries:['pudu','puma'],
+    })));
+    await page.goto('/?playtest');
+    await page.getByRole('button',{name:'Continuar',exact:true}).tap();
+    await expect(page.locator('#hud')).toBeVisible();
+    await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.number)).toBe(3);
+    const right=page.getByRole('button',{name:'Mover a la derecha'});
+    await expect(right).toBeVisible();
+    expect(await right.evaluate(button=>button.dispatchEvent(new Event('contextmenu',{bubbles:true,cancelable:true})))).toBe(false);
+    const bounds=(await right.boundingBox())!;
+    const cdp=await context.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2}]});
+    await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.player.x)).toBeGreaterThan(130);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await expect.poll(()=>page.evaluate(()=>window.__PUDU__.campaign.guide?.joined)).toBe(true);
+    await page.screenshot({path:'test-results/pudunardo-miga-movil.png'});
+    await page.getByRole('button',{name:'Pantalla completa',exact:true}).tap();
+    await expect(page.getByRole('button',{name:'Salir de pantalla completa'})).toBeVisible();
+    await page.getByRole('button',{name:'Salir de pantalla completa'}).tap();
+    await page.evaluate(()=>{
+      const campaign=window.__PUDU__.campaign;
+      campaign.bossDefeated=true;
+      Object.assign(campaign.player,{x:campaign.level.exit+1,y:310,vx:0,vy:0});
+    });
+    await page.getByRole('button',{name:'Omitir desenlace'}).tap();
+    await expect(page.getByRole('heading',{name:'De vuelta en casa'})).toBeVisible();
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
 });
 
 test('the complete cinematic reaches the forest with the network offline after loading',async({page,context})=>{

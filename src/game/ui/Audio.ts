@@ -1,12 +1,13 @@
 import type { Cue } from '../systems/Campaign';
 import type { Settings } from '../systems/LocalSave';
 
-export type Soundscape = 'dawn' | 'rain' | 'forest' | 'fox' | 'quiet';
+export type Soundscape = 'dawn' | 'rain' | 'forest' | 'fox' | 'edge' | 'quiet';
 const motifs: Record<Soundscape, readonly number[]> = {
   dawn: [196, 293.66, 329.63, 392, 293.66, 246.94, 329.63, 0],
   rain: [146.83, 0, 220, 174.61, 0, 130.81, 196, 0],
   forest: [196, 0, 293.66, 246.94, 220, 329.63, 0, 293.66],
   fox: [110, 110, 155.56, 130.81, 110, 164.81, 155.56, 98],
+  edge: [130.81,0,196,146.83,0,174.61,0,130.81],
   quiet: [0],
 };
 
@@ -53,7 +54,8 @@ export class ForestAudio {
       foot: [91, 42, .07, 'triangle'], land: [105, 37, .15, 'triangle'],
       dodge: [180, 70, .16, 'sine'], eat: [540, 790, .16, 'sine'],
       rest: [280, 440, .55, 'sine'], hurt: [155, 45, .25, 'sawtooth'],
-      impact: [180, 54, .16, 'triangle'], fox: [82, 68, 1, 'triangle'],
+      impact: [180, 54, .16, 'triangle'], boss: [82, 68, 1, 'triangle'],
+      discover: [380, 570, .32, 'sine'],
       retreat: [220, 330, .55, 'sine'], bark: [142, 62, .15, 'triangle'],
       stream: [290, 185, .45, 'sine'],
     };

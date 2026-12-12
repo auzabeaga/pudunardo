@@ -1,8 +1,5 @@
-export interface Rect { x: number; y: number; w: number; h: number }
-export type Plant = 'fern' | 'moss' | 'fungi' | 'shoot' | 'strawberry' | 'murta' | 'maqui';
-export interface Decoration { x: number; y: number; kind: Plant | 'trunk' | 'root' | 'stone' | 'canopy' }
-export interface Food { id: string; x: number; y: number; kind: 'strawberry' | 'shoot' | 'murta' | 'maqui'; health: number; stamina: number }
-export interface Checkpoint { id: string; x: number; y: number; name: string }
+import type { Checkpoint, Decoration, Food, Level, Rect } from './types';
+export type { Checkpoint, Decoration, Food, Rect } from './types';
 
 // Coordinates are authored in world pixels. Actor Y coordinates mark the feet.
 export const CHILDHOOD = {
@@ -68,7 +65,7 @@ export const CHILDHOOD = {
     { x: 1650, y: 271, kind: 'trunk' }, { x: 1741, y: 268, kind: 'fern' },
     { x: 1864, y: 295, kind: 'root' }, { x: 2089, y: 294, kind: 'fern' },
     { x: 2224, y: 277, kind: 'stone' }, { x: 2393, y: 294, kind: 'root' },
-    { x: 2525, y: 293, kind: 'fungi' }, { x: 2790, y: 296, kind: 'trunk' },
+    { x: 2525, y: 293, kind: 'fungi' }, { x: 2790, y: 296, kind: 'alerce' },
     { x: 2912, y: 293, kind: 'fern' }, { x: 3013, y: 294, kind: 'fungi' },
     { x: 3225, y: 309, kind: 'trunk' }, { x: 3398, y: 307, kind: 'fern' },
     { x: 3473, y: 310, kind: 'root' }, { x: 3642, y: 307, kind: 'stone' },
@@ -76,4 +73,8 @@ export const CHILDHOOD = {
   ] satisfies Decoration[],
   arena: { entrance: 3575, left: 3550, right: 4110, foxX: 3950, floor: 310 },
   exit: 4165,
-} as const;
+  boss: 'fox',
+  weather: 'dawn',
+  patrols: [{ kind:'fox', x:790, y:296, range:53 }, { kind:'fox', x:1880, y:296, range:48 }],
+  observations: [{x:2790,y:296,entry:'alerce',name:'Alerce'}],
+} as const satisfies Level;

@@ -1,10 +1,10 @@
-import { FOX, PLAYER } from '../config/platform';
+import { PLAYER } from '../config/platform';
 import { JOURNAL } from '../config/story';
-import { CHILDHOOD } from '../levels/childhood';
+import { LEVELS } from '../levels/campaign';
 import { Campaign } from '../systems/Campaign';
 import { DEFAULT_BINDINGS, type ActionName, type Progress, type Settings } from '../systems/LocalSave';
 
-export type Mode = 'menu' | 'opening' | 'playing' | 'paused' | 'dead' | 'complete' | 'journal' | 'settings' | 'credits' | 'confirm';
+export type Mode = 'menu' | 'opening' | 'ending' | 'playing' | 'paused' | 'dead' | 'complete' | 'journal' | 'settings' | 'credits' | 'confirm';
 export interface UIActions {
   action(name: string): void;
   settings(): Settings;
@@ -38,12 +38,12 @@ export class GameUI {
   private readonly bossProgress: HTMLProgressElement;
   private readonly bossCue: HTMLElement;
   private readonly storyProgress: HTMLProgressElement;
-  private observer: ResizeObserver;
+  private readonly fullscreenButton: HTMLButtonElement;
 
   constructor(root: HTMLElement, private actions: UIActions) {
     root.innerHTML = `
       <main class="game-shell" id="shell">
-        <div class="game-kicker"><span>UZAEL <strong>GAMES</strong></span><span class="edition-note">SELVA VALDIVIANA · CHILE</span></div>
+        <div class="game-kicker"><span>UZAEL <strong>GAMES</strong></span><span class="edition-note">SELVA VALDIVIANA · CHILE</span><button type="button" class="button" id="fullscreen">Pantalla completa</button></div>
         <div class="game-stage" id="stage">
           <div id="game" aria-hidden="true"></div>
           <div id="hud" class="hud" hidden>
@@ -51,7 +51,7 @@ export class GameUI {
             <button type="button" data-action="pause" class="pause-control" aria-label="Pausar">Ⅱ</button>
             <div class="region-note" id="region" hidden><strong></strong><small></small></div>
             <div class="interaction" id="interaction" hidden></div>
-            <div class="boss" id="boss" hidden><span>EL ZORRO <small id="boss-cue"></small></span><progress id="boss-progress" max="${FOX.health}" value="${FOX.health}" aria-label="Salud del zorro"></progress></div>
+            <div class="boss" id="boss" hidden><span><b id="boss-name"></b><small id="boss-cue"></small></span><progress id="boss-progress" aria-label="Salud del adversario"></progress></div>
           </div>
           <div class="cinematic-ui" id="cinematic" hidden>
             <button type="button" class="button skip" data-action="skip">Omitir prólogo</button>
@@ -60,13 +60,16 @@ export class GameUI {
           <div class="overlay" id="overlay"></div>
         </div>
         <div id="touch" class="touch" hidden>
-          <button data-touch="left" aria-label="Mover a la izquierda">←</button><button data-touch="right" aria-label="Mover a la derecha">→</button>
+          <button type="button" data-touch="left" aria-label="Mover a la izquierda"><span class="direction left" aria-hidden="true"></span></button><button type="button" data-touch="right" aria-label="Mover a la derecha"><span class="direction" aria-hidden="true"></span></button>
           <button data-touch="interact">Acción</button><button data-touch="dodge">Esquiva</button><button data-touch="attack">Ataque</button><button data-touch="jump">Salto</button>
         </div>
         <div class="game-foot"><span>Un viaje al corazón del bosque</span><span id="help-line"></span></div>
       </main>`;
     const get = (id: string) => root.querySelector<HTMLElement>(`#${id}`)!;
     this.shell = get('shell'); this.stage = get('stage'); this.overlay = get('overlay'); this.hudRoot = get('hud');
+    this.fullscreenButton = get('fullscreen') as HTMLButtonElement;
+    this.fullscreenButton.addEventListener('click', () => void this.toggleFullscreen());
+    document.addEventListener('fullscreenchange', this.updateFullscreenLabel);
     this.cinematic = get('cinematic'); this.captionRoot = get('caption'); this.interaction = get('interaction');
     this.region = get('region'); this.controls = get('touch'); this.life = get('life');
     this.stamina = get('stamina') as HTMLProgressElement; this.boss = get('boss'); this.bossProgress = get('boss-progress') as HTMLProgressElement;
@@ -85,29 +88,36 @@ export class GameUI {
       const release = () => this.actions.touch(action,false);
       for(const type of ['pointerup','pointercancel','lostpointercapture']) control.addEventListener(type,release);
     });
-    this.observer = new ResizeObserver(()=>this.resize());
-    this.observer.observe(document.documentElement);
-    this.resize();
+    for (const type of ['contextmenu','selectstart']) {
+      this.controls.addEventListener(type, event => event.preventDefault());
+    }
   }
 
   show(mode: Mode) {
     this.stage.dataset.mode = mode;
     this.hudRoot.hidden = mode !== 'playing';
     this.controls.hidden = mode !== 'playing';
-    this.cinematic.hidden = mode !== 'opening';
-    this.overlay.hidden = mode==='playing'||mode==='opening';
+    const isCinematic = mode==='opening'||mode==='ending';
+    this.cinematic.hidden = !isCinematic;
+    this.overlay.hidden = mode==='playing'||isCinematic;
     if (mode==='playing') {
       this.stage.setAttribute('tabindex','-1');
       this.stage.focus({preventScroll:true});
       return;
     }
-    if (mode==='opening') { this.caption('',0); this.cinematic.querySelector('button')?.focus({preventScroll:true}); return; }
+    if (isCinematic) {
+      this.caption('',0);
+      const skip=this.cinematic.querySelector('button')!;
+      skip.textContent=mode==='ending'?'Omitir desenlace':'Omitir prólogo';
+      skip.focus({preventScroll:true});
+      return;
+    }
     const data = this.actions.progress();
     let panel: string;
     switch (mode) {
       case 'menu':
         panel = `<section class="title-card"><div class="title-ink">${leaf}<span>UNA AVENTURA DE UZAEL GAMES</span></div>
-        <h1>Pudunardo<span>.</span></h1><p class="title-sub">El bosque de la infancia</p><div class="title-menu">
+        <h1>Pudunardo<span>.</span></h1><p class="title-sub">${LEVELS[data?.level??1].name}</p><div class="title-menu">
         ${data?button('continue','Continuar',true):''}${button('new','Nueva partida',!data)}
         ${button('journal','Bitácora del Bosque')}${button('settings','Ajustes')}${button('credits','Créditos')}
         </div></section>`;
@@ -118,9 +128,13 @@ export class GameUI {
       case 'dead':
         panel = this.card('Volver al refugio', `<p>Escucha el bosque y vuelve a intentarlo.</p>${button('retry','Reintentar',true)}${button('menu','Menú principal')}`);
         break;
-      case 'complete':
-        panel = this.card('Más allá del claro', `<p><strong>Rulo</strong><br>«Vi a tu madre. Siguió hacia los árboles grandes. Ven, conozco el camino».</p><p><strong>Fin de El bosque de la infancia.</strong><br>La aventura continúa en los próximos capítulos.</p>${button('journal','Abrir la Bitácora',true)}${button('menu','Menú principal')}`);
+      case 'complete': {
+        const chapter=data?.level??1;
+        if(chapter===1) panel=this.card('Más allá del claro',`<p><strong>Rulo</strong><br>«Vi a tu madre. Siguió hacia los árboles grandes. Ven, conozco el camino».</p>${button('next','Ir al capítulo 2',true)}${button('journal','Bitácora del Bosque')}${button('menu','Menú principal')}`);
+        else if(chapter===2) panel=this.card('El otro lado del bosque',`<p>El puma se internó entre los árboles. Antes de irse, señaló con la mirada los claros que abrieron los humanos.</p>${button('next','Ir al capítulo 3',true)}${button('journal','Bitácora del Bosque')}${button('menu','Menú principal')}`);
+        else panel=this.card('De vuelta en casa',`<p>Pudunardo encontró a su madre. Miga se quedó junto al sendero mientras la selva volvía a llenarse de sonidos.</p><p>Respetar los refugios del bosque y supervisar a los perros ayuda a proteger a su fauna.</p>${button('journal','Bitácora del Bosque',true)}${button('ending','Ver desenlace')}${button('menu','Menú principal')}`);
         break;
+      }
       case 'journal': {
         const discovered = new Set(data?.discoveries ?? []);
         const entries = JOURNAL.filter(entry=>discovered.has(entry.id));
@@ -150,16 +164,22 @@ export class GameUI {
     for(let i=0;i<this.life.children.length;i++) this.life.children[i].classList.toggle('spent',i>=p.health);
     this.life.setAttribute('aria-label',`Salud ${p.health} de ${PLAYER.health}`);
     this.stamina.value=p.stamina;
-    const fox=campaign.fox;
-    this.boss.hidden=!fox||fox.finished;
-    if(fox&&!fox.finished){
-      this.bossProgress.value=fox.health;
-      this.bossCue.textContent=fox.state==='tell'?'Prepárate':fox.vulnerable?'Ahora':fox.state==='phase'?'Se repliega':'';
+    const boss=campaign.boss;
+    this.boss.hidden=!boss||boss.finished;
+    if(boss&&!boss.finished){
+      const name=this.boss.querySelector('#boss-name')!;
+      if(name.textContent!==boss.tuning.name)name.textContent=boss.tuning.name;
+      this.bossProgress.max=boss.tuning.health;
+      this.bossProgress.value=boss.health;
+      this.bossCue.textContent=boss.state==='tell'?'Prepárate':boss.vulnerable?'Ahora':boss.state==='phase'?'Se repliega':'';
     }
     const context=campaign.interaction;
     this.interaction.hidden=!context;
-    if(context) this.interaction.textContent=`${keyLabel(this.actions.settings().bindings.interact)} · ${context.kind==='checkpoint'?'Descansar y guardar':'Comer'}`;
-    const sign=(!fox||fox.finished) && CHILDHOOD.signs.find(s=>Math.abs(p.x-s.x)<94);
+    if(context) {
+      const instruction=context.kind==='checkpoint'?'Descansar y guardar':context.kind==='food'?'Comer':context.kind==='guide'?'Miga · Recuperar resistencia':`Observar: ${context.point.name}`;
+      this.interaction.textContent=`${keyLabel(this.actions.settings().bindings.interact)} · ${instruction}`;
+    }
+    const sign=(!boss||boss.finished) && campaign.level.signs.find(s=>Math.abs(p.x-s.x)<94);
     this.region.hidden=!sign;
     if(sign){
       this.region.querySelector('strong')!.textContent=sign.title;
@@ -204,11 +224,26 @@ export class GameUI {
     this.shell.querySelector('#help-line')!.textContent=`${keyLabel(keys.left)}/${keyLabel(keys.right)} mover · ${keyLabel(keys.jump)} saltar · ${keyLabel(keys.dodge)} esquivar · ${keyLabel(keys.attack)} cabezazo · ${keyLabel(keys.interact)} interactuar`;
   }
 
-  dispose() { this.observer.disconnect(); }
+  dispose() { document.removeEventListener('fullscreenchange', this.updateFullscreenLabel); }
 
-  private resize() {
-    const width=Math.max(1,Math.min(innerWidth-32,Math.max(580,(innerHeight-95)*16/9),1280));
-    const scale=width>=640?Math.floor(width/640)*640:width;
-    this.shell.style.setProperty('--game-width',`${scale}px`);
+  private updateFullscreenLabel = () => {
+    const expanded = document.fullscreenElement === this.shell || this.shell.classList.contains('expanded');
+    this.fullscreenButton.textContent = expanded ? 'Salir de pantalla completa' : 'Pantalla completa';
+  };
+
+  private async toggleFullscreen() {
+    if (document.fullscreenElement === this.shell) {
+      await document.exitFullscreen();
+    } else if (this.shell.classList.contains('expanded')) {
+      this.shell.classList.remove('expanded');
+    } else {
+      try {
+        if (!this.shell.requestFullscreen) throw new Error('Fullscreen unavailable');
+        await this.shell.requestFullscreen();
+      } catch {
+        this.shell.classList.add('expanded');
+      }
+    }
+    this.updateFullscreenLabel();
   }
 }

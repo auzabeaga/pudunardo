@@ -1,9 +1,9 @@
 import type Phaser from 'phaser';
-import { paintPudu } from './Actors';
+import { paintCat, paintPudu } from './Actors';
 import { PixelBrush, noise, texture } from './PixelBrush';
 import type { Decoration, Rect } from '../levels/childhood';
 
-export type Weather = 'dawn' | 'storm' | 'morning';
+export type Weather = 'dawn' | 'storm' | 'morning' | 'clearing';
 export const PANORAMA_WIDTH = 960;
 const W = PANORAMA_WIDTH, H = 400;
 
@@ -73,8 +73,9 @@ function grass(b: PixelBrush, x: number, y: number, height: number, ink: number)
 
 export function forestLayers(scene: Phaser.Scene, weather: Weather) {
   const dark = weather === 'storm';
+  const cleared = weather === 'clearing';
   const sky = texture(scene, `sky:${weather}`, W, H, b => {
-    const bands = dark ? [0, 0, 1, 1, 2, 41] : weather === 'dawn' ? [2, 41, 42, 42, 11, 17] : [0, 2, 41, 42, 43, 11];
+    const bands = dark ? [0, 0, 1, 1, 2, 41] : cleared ? [39, 40, 41, 43, 16, 15] : weather === 'dawn' ? [2, 41, 42, 42, 11, 17] : [0, 2, 41, 42, 43, 11];
     bands.forEach((ink,i) => b.box(0, i*45, W, 45, ink));
     b.box(0, 270, W, H-270, bands[5]);
     if (!dark) {
@@ -94,6 +95,7 @@ export function forestLayers(scene: Phaser.Scene, weather: Weather) {
   const far = texture(scene, `woods-far:${weather}`, W, H, b => {
     const rand = noise(600);
     for (let i = 0; i < 30; i++) {
+      if(cleared && i%7<4) continue;
       const x = i * 35 - 24;
       const h = 93 + rand()*145;
       tree(b,x,284+rand()*20,h,2+rand()*5,dark?[1,0,39]:[40,6,41],i*41);
@@ -104,25 +106,28 @@ export function forestLayers(scene: Phaser.Scene, weather: Weather) {
   const mid = texture(scene, `woods-mid:${weather}`, W, H, b => {
     const rand = noise(941);
     const trees = [[4,334,290,13], [100,324,245,11], [219,339,282,15], [385,335,233,10], [507,340,328,16], [755,329,269,14], [883,338,328,16]];
-    for (const [x,y,h,w] of trees) tree(b,x,y,h,w,dark?[38,0,39]:[6,7,8],x);
+    for (const [x,y,h,w] of trees) {
+      if(!cleared||x<110||x>850) tree(b,x,y,h,w,dark?[38,0,39]:[6,7,8],x);
+      else b.polygon([[x-20,y],[x-4,y-8],[x,y-31],[x+7,y-32],[x+10,y-9],[x+28,y]],40);
+    }
     for (let i=0;i<39;i++) {
       const x = i*26, y = 321 + rand()*37;
-      b.oval(x,y,21+rand()*13,20+rand()*10,dark?38:6);
-      if (i%2) fern(b,x,y-3,16+rand()*22,dark?39:7,dark?39:8,dark?40:9);
+      b.oval(x,y,21+rand()*13,20+rand()*10,dark?38:cleared?12:6);
+      if (i%2&&(!cleared||i%3===0)) fern(b,x,y-3,16+rand()*22,dark?39:7,dark?39:8,dark?40:9);
     }
-    for (let i=0;i<24;i++) cluster(b,i*42-12,-8+rand()*36,22+rand()*28,dark?[38,0,39]:[6,7,8],rand);
+    if(!cleared)for (let i=0;i<24;i++) cluster(b,i*42-12,-8+rand()*36,22+rand()*28,dark?[38,0,39]:[6,7,8],rand);
   });
   return { sky, far, mid };
 }
 
-export function terrainTexture(scene: Phaser.Scene, rect: Rect, index: number) {
-  return texture(scene, `bank:${index}`, rect.w, rect.h, b => {
+export function terrainTexture(scene: Phaser.Scene, rect: Rect, index: number, theme: Weather) {
+  return texture(scene, `bank:${theme}:${index}`, rect.w, rect.h, b => {
     const rand = noise(index*113+76);
     const ledge = rect.h < 22;
     b.box(0,0,rect.w,rect.h,ledge?12:38);
     for (let x = 0; x < rect.w; x += 5) {
-      b.box(x,0,5,3+rand()*5,rand()>.5?8:9);
-      b.box(x,5,5,3+rand()*4,7);
+      b.box(x,0,5,3+rand()*5,theme==='clearing'?(rand()>.75?8:14):rand()>.5?8:9);
+      b.box(x,5,5,3+rand()*4,theme==='clearing'?13:7);
       if (rand()>.45) b.box(x,0,2+rand()*3,1,10);
       if (rand()>.55) b.box(x,9,3,2+rand()*5,13);
       if (!ledge && rand()>.5) {
@@ -148,6 +153,39 @@ export function foliage(scene: Phaser.Scene, kind: Decoration['kind'], frame = 0
     switch(kind){
       case 'trunk': tree(b,x,y,150,8,[18,6,8],88); b.line(x+1,y-6,x+3,y-72,13,2); break;
       case 'canopy': tree(b,x,y,175,12,[38,6,7],73); break;
+      case 'alerce': {
+        b.polygon([[34,y],[42,y-11],[48,0],[59,0],[62,y-14],[77,y]],12);
+        b.line(53,y-4,55,3,13,5);
+        const rand=noise(423);
+        for(let i=0;i<10;i++) {
+          const py=13+i*10, width=12+i*2;
+          b.line(55,py+9,55+(i%2?width:-width),py,6,3);
+          cluster(b,55+(i%2?width:-width),py,width,[6,7,8],rand);
+        }
+        break;
+      }
+      case 'canelo': {
+        tree(b,x,y,103,6,[12,7,9],781);
+        for(const [dx,dy] of [[-25,-74],[12,-92],[16,-61],[-9,-82],[-16,-53]]) {
+          b.oval(x+dx,y+dy,3,2,17);
+          b.box(x+dx,y+dy,1,1,23);
+        }
+        break;
+      }
+      case 'filmFern':
+        b.oval(x,y-10,18,9,12);
+        fern(b,x,y-2,26,8,7,11,frame-1);break;
+      case 'stump':
+        b.polygon([[30,y],[42,y-6],[44,y-34],[63,y-33],[66,y-10],[78,y]],12);
+        b.line(48,y-4,50,y-30,13,3); b.oval(54,y-33,11,4,15); b.oval(54,y-33,7,2,13);break;
+      case 'fence':
+        for (const dx of [-34,0,36]) {
+          b.polygon([[x+dx-3,y],[x+dx-3,y-40],[x+dx+2,y-44],[x+dx+4,y]],12);
+          b.line(x+dx+1,y-3,x+dx+1,y-41,14);
+        }
+        b.line(x-42,y-29,x+45,y-26,41); b.line(x-42,y-16,x+45,y-13,41);break;
+      case 'guina':
+        paintCat(b,x-2,y,0,true,true); break;
       case 'root':
         b.polygon([[8,y],[23,y-8],[40,y-26],[57,y-35],[66,y-25],[73,y-13],[101,y],[70,y-3],[53,y-12],[38,y-7]],12);
         b.line(19,y-4,54,y-28,13,3); b.line(54,y-28,70,y-12,14,2);
@@ -204,8 +242,8 @@ export function panoramaForeground(scene: Phaser.Scene, tableau: 'family' | 'emp
     tree(b,906,332,333,17,[38,6,7],42);
     for(const [x,y,h] of [[268,351,37],[301,357,26],[392,368,43],[662,363,33],[804,340,47],[863,350,40]]) fern(b,x,y,h,8,7,10);
     if(tableau==='family'||tableau==='reunion') {
-      paintPudu(b,557,324,'idle',0,1.45,true);
-      paintPudu(b,507,333,'idle',0,1);
+      paintPudu(b,tableau==='reunion'?528:557,324,'idle',0,1.45,true);
+      paintPudu(b,tableau==='reunion'?581:507,333,tableau==='reunion'?'rest':'idle',0,1);
     } else if(tableau==='empty') {
       paintPudu(b,549,330,'rest',0,1.2);
     } else {

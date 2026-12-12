@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { OPENING, type StoryBeat } from '../config/story';
+import { ENDING, OPENING, type StoryBeat } from '../config/story';
 import { color } from '../config/palette';
 import { forestLayers, panoramaForeground } from '../assets/ForestArt';
 import type { ForestAudio } from '../ui/Audio';
@@ -18,21 +18,23 @@ export class CinematicScene extends Phaser.Scene {
   private elapsed = 0;
   private playing = false;
   private current?: StoryBeat;
+  private beats = OPENING;
 
   constructor(private bridge: CinematicBridge) { super('cinematic'); }
 
-  create(data?: { play?: boolean }) {
+  create(data?: { play?: boolean; ending?: boolean }) {
     this.index = -2;
     this.elapsed = 0;
     this.playing = Boolean(data?.play);
+    this.beats = data?.ending ? ENDING : OPENING;
     this.layers = [];
     // Prepare all panoramas before timing the first line.
-    for (const beat of OPENING) {
+    for (const beat of this.beats) {
       forestLayers(this, beat.weather);
       panoramaForeground(this, beat.tableau);
     }
     this.atmosphere = this.add.graphics().setDepth(8);
-    this.apply(0, OPENING[0]);
+    this.apply(0, this.beats[0]);
     if (this.playing && !this.bridge.reducedMotion()) this.cameras.main.fadeIn(650, 9, 10, 20);
   }
 
@@ -40,7 +42,7 @@ export class CinematicScene extends Phaser.Scene {
     if (!this.current || !this.atmosphere) return;
     this.elapsed += Math.min(ms / 1000, .075);
     if (this.playing && this.elapsed >= this.current.seconds) {
-      const next = OPENING[this.index + 1];
+      const next = this.beats[this.index + 1];
       if (!next) {
         this.playing = false;
         this.bridge.finished();
@@ -73,7 +75,7 @@ export class CinematicScene extends Phaser.Scene {
     }
     if (!this.playing) return;
     const reveal = motion ? Math.max(0, Math.floor((this.elapsed - .22) * 27)) : beat.text.length;
-    const progress = (this.index + ratio) / OPENING.length;
+    const progress = (this.index + ratio) / this.beats.length;
     this.bridge.caption(beat.text.slice(0, reveal), progress);
     g.fillStyle(color(36));
     g.fillRect(0,0,640,15).fillRect(0,343,640,17);
